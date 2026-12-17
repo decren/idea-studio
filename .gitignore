@@ -1,0 +1,11 @@
+.env*
+!.env.example
+*.docx
+*_RESEARCH.md
+*.before-review.md
+/docs/内部资料/
+dist/
+.private/
+node_modules/
+.DS_Store
+qa/out/

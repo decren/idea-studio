@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>模型设置 · Idea Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/admin.js"></script>
+</head>
+<body>
+  <header class="header"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true">✦</span>Idea Studio</a>
+    <button class="secondary-button" id="logout" type="button" hidden>退出管理</button>
+  </header>
+  <main class="admin-main">
+    <h1>模型设置</h1>
+    <form class="admin-card" id="login">
+      <label for="token">管理员访问令牌</label>
+      <input type="password" id="token" required autocomplete="off" autofocus>
+      <button class="primary-button" type="submit">登录</button>
+    </form>
+    <form class="admin-card" id="settings" hidden>
+      <p id="provider"></p>
+      <label for="gateway">模型网关</label>
+      <select id="gateway" name="baseUrl" required></select>
+      <label for="model">模型 ID</label>
+      <input id="model" name="model" required maxlength="180">
+      <div class="admin-numbers">
+        <label for="context">上下文上限
+          <input id="context" name="contextBudget" type="number" min="1" max="10000000" required>
+        </label>
+        <label for="output">输出上限
+          <input id="output" name="outputBudget" type="number" min="1" required>
+        </label>
+      </div>
+      <label for="key">API Key <span id="key-status"></span></label>
+      <input id="key" name="apiKey" type="password" autocomplete="new-password" maxlength="4096" placeholder="保留为空以沿用本网关的 Key">
+      <label class="admin-check"><input name="clearKey" type="checkbox"> 清除已保存的 Key</label>
+      <div class="admin-actions">
+        <button class="secondary-button" id="probe" type="button">测试连接</button>
+        <button class="primary-button" type="submit">保存设置</button>
+      </div>
+    </form>
+    <p id="admin-status" role="status" aria-live="polite"></p>
+  </main>
+</body>
+</html>

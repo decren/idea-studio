@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="548" viewBox="0 0 1460 548" role="img" aria-labelledby="title desc">
+  <title id="title">Idea Studio 产品研发交付泳道</title>
+  <desc id="desc">从左到右为需求、研发、测试、验收、交付。创建者提交需求，规划智能体形成规格，构建智能体生成候选版本，验证智能体验证。测试失败回到构建。创建者试用并确认后，部署服务发布该版本。验收需调整或上线后反馈可开启新一轮。</desc>
+  <defs>
+    <marker id="main-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L8 4L0 8Z" fill="#39536f"/>
+    </marker>
+    <marker id="fix-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L8 4L0 8Z" fill="#9b582e"/>
+    </marker>
+    <style>
+      text {font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;fill:#18273a}
+      .title {font-size:25px;font-weight:700}
+      .phase {font-size:16px;font-weight:700}
+      .phase-number {font-size:12px;font-weight:700;fill:#49617b}
+      .role {font-size:14px;font-weight:650}
+      .role-kind {font-size:11px;fill:#486078}
+      .action {font-size:14px;font-weight:650;text-anchor:middle}
+      .note {font-size:12px;fill:#486078}
+      .node {fill:#fff;stroke:#6484a8;stroke-width:1.3}
+      .decision {fill:#edf4fb;stroke:#6484a8;stroke-width:1.3}
+      .flow {fill:none;stroke:#39536f;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#main-arrow)}
+      .fix {fill:none;stroke:#9b582e;stroke-width:1.55;stroke-dasharray:5 4;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#fix-arrow)}
+      .fix-label {font-size:12px;fill:#8e4824}
+      .grid {stroke:#cdd9e5;stroke-width:1;fill:none}
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="1458" height="546" rx="18" fill="#fff" stroke="#d9e3ec"/>
+  <text x="28" y="39" class="title">Idea Studio 产品研发交付泳道</text>
+  <text x="28" y="62" class="note">横向读阶段，纵向看责任。每次确认与发布都针对一个明确版本。</text>
+
+  <rect x="24" y="82" width="1412" height="418" rx="8" fill="#fff" stroke="#cdd9e5"/>
+  <path fill="#f1f5f9" d="M25 83H166V499H25Z"/>
+  <path fill="#f8fafd" d="M167 216H1435V278H167ZM167 349H1435V439H167Z"/>
+  <path fill="#e8eff8" d="M166 83H420V119H166Z"/>
+  <path fill="#e9eefb" d="M420 83H674V119H420Z"/>
+  <path fill="#e7f5ed" d="M674 83H928V119H674Z"/>
+  <path fill="#e6f4f5" d="M928 83H1182V119H928Z"/>
+  <path fill="#f2edfa" d="M1182 83H1435V119H1182Z"/>
+  <path class="grid" d="M166 83V500M420 83V500M674 83V500M928 83V500M1182 83V500M24 119H1436M24 216H1436M24 278H1436M24 349H1436M24 439H1436"/>
+
+  <text x="42" y="106" class="note">责任角色</text>
+  <g class="phase-number"><text x="190" y="106">01</text><text x="444" y="106">02</text><text x="698" y="106">03</text><text x="952" y="106">04</text><text x="1206" y="106">05</text></g>
+  <g class="phase"><text x="215" y="107">需求定义</text><text x="469" y="107">研发构建</text><text x="723" y="107">测试验证</text><text x="977" y="107">用户验收</text><text x="1231" y="107">上线交付</text></g>
+  <g class="role"><text x="42" y="163">创建者</text><text x="42" y="244">规划智能体</text><text x="42" y="309">全栈构建智能体</text><text x="42" y="388">验证智能体</text><text x="42" y="464">部署服务</text></g>
+  <g class="role-kind"><text x="42" y="180">人 · 发起与确认</text><text x="42" y="261">Agent · 产品经理</text><text x="42" y="326">Agent · 全栈研发</text><text x="42" y="405">Agent · QA</text><text x="42" y="481">系统 · 执行发布</text></g>
+
+  <path class="flow" d="M209 152H227"/>
+  <path class="flow" d="M299 170V227"/>
+  <path class="flow" d="M372 247H454V314H478"/>
+  <path class="flow" d="M622 314H661V387H695"/>
+  <path class="flow" d="M806 387H831"/>
+  <path class="flow" d="M909 387H947V152H970"/>
+  <path class="flow" d="M1080 152H1095"/>
+  <path class="flow" d="M1173 152H1207V469H1241"/>
+  <path class="flow" d="M1389 469H1415V152H1396"/>
+  <path class="flow" d="M1319 170V180"/>
+  <path class="fix" d="M870 410V427H550V334"/>
+  <path class="fix" d="M1134 175V180"/>
+
+  <circle cx="201" cy="152" r="7" fill="#39536f"/>
+  <g class="node">
+    <rect x="228" y="134" width="142" height="36" rx="9"/>
+    <rect x="228" y="228" width="144" height="38" rx="9"/>
+    <rect x="479" y="294" width="143" height="40" rx="9"/>
+    <rect x="696" y="368" width="110" height="38" rx="9"/>
+    <rect x="971" y="134" width="109" height="36" rx="9"/>
+    <rect x="1242" y="449" width="147" height="40" rx="9"/>
+    <rect x="1243" y="134" width="152" height="36" rx="9"/>
+    <rect x="1243" y="181" width="152" height="26" rx="8"/>
+  </g>
+  <path class="decision" d="M870 364L909 387L870 410L831 387Z"/>
+  <path class="decision" d="M1134 129L1173 152L1134 175L1095 152Z"/>
+  <rect x="1088" y="181" width="92" height="26" rx="8" fill="#fff7ec" stroke="#d0a98d"/>
+
+  <g class="action">
+    <text x="299" y="157">提交业务想法</text>
+    <text x="300" y="251">定义需求与验收条件</text>
+    <text x="550" y="319">构建全栈候选版本</text>
+    <text x="751" y="392">执行业务测试</text>
+    <text x="870" y="392">通过？</text>
+    <text x="1026" y="157">试用核心操作</text>
+    <text x="1134" y="157">确认？</text>
+    <text x="1316" y="474">部署已确认版本</text>
+    <text x="1319" y="157">收到公开链接</text>
+    <text x="1319" y="198" font-size="12">使用反馈 · 下一轮需求</text>
+    <text x="1134" y="198" class="fix-label">提出修改</text>
+  </g>
+
+  <text x="914" y="378" class="note">通过</text>
+  <text x="1180" y="142" class="note">确认</text>
+  <rect x="627" y="414" width="186" height="23" rx="8" fill="#fff8f0"/>
+  <text x="638" y="430" class="fix-label">未通过 · 带证据返工并复测</text>
+  <path class="fix" d="M29 524H62"/>
+  <text x="74" y="529" class="note">验收中提出修改，回到 02 研发，再经过 03 测试。若改变业务范围，则回到 01 确认需求。</text>
+</svg>

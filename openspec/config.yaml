@@ -1,0 +1,18 @@
+schema: spec-driven
+
+context: |
+  项目：Idea Studio。浏览器原生前端、Node.js 22、沙箱 iframe。
+  产品范围与正式验收见 docs/01-产品设计文档.md，现行能力见 openspec/specs/。
+  中文写正文和标题，保留 OpenSpec 所需的英文结构标记与文件名。
+  测试使用 node:test、Python Playwright 和真实模型验收。
+  严格区分可控响应、本地模型和正式环境证据。工作顺序见 AGENTS.md。
+
+rules:
+  proposal:
+    - 说明目标、范围、受影响能力，并标记待确认的决策。
+  specs:
+    - 用可观察的 Given、When、Then 记录正常和失败路径。
+  design:
+    - 涉及持久化或权限时说明数据归属、失败恢复与迁移方式。
+  tasks:
+    - 写明相关文件、失败测试和验证命令。纯文档改动核对链接、格式和交付边界。

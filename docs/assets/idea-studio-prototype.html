@@ -1,0 +1,1066 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idea Studio · 交互原型</title>
+<style>
+:root{color-scheme:light;--ink:#211838;--mute:#625a73;--border:#e4deee;--accent:#5c3fc9;--deep:#4224a4;--canvas:#f8f6fb;font-family:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--canvas)}
+*{box-sizing:border-box}body{margin:0}button,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #6b4be3;outline-offset:3px}[hidden]{display:none!important}
+.top{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;border-bottom:1px solid var(--border);background:#fff;gap:12px}.brand{display:flex;gap:11px;align-items:center;font-size:20px;letter-spacing:-.06em;font-weight:780}.mark{width:32px;height:32px;border-radius:10px;background:var(--accent);color:white;display:grid;place-items:center;font-size:22px;letter-spacing:0}.mode{font-size:12px;color:var(--mute);letter-spacing:0;border-left:1px solid var(--border);margin-left:2px;padding-left:12px;font-weight:500}.top-actions{display:flex;align-items:center;gap:12px}.plain,.primary,.chip,.icon{border-radius:10px;padding:9px 13px;border:1px solid var(--border);background:#fff;color:var(--ink);font-size:13px;font-weight:620;white-space:nowrap}.primary{background:var(--accent);color:#fff;border-color:var(--accent);padding:10px 17px}.primary:hover{background:var(--deep)}.plain:hover,.chip:hover,.icon:hover{background:#f1ebfb}.text-button{background:none;border:0;color:var(--deep);font-weight:650;font-size:13px;padding:8px}
+#home{min-height:calc(100svh - 68px);padding:clamp(64px,15vh,145px) 22px 55px;background:radial-gradient(ellipse at 50% 30%,#eee6fb 0,transparent 59%),radial-gradient(#dbd1ea 0.75px,transparent 0.8px) 0 0/18px 18px,#faf8fc}
+.hero{width:min(100%,750px);margin:auto;text-align:center}.hero h1{font-size:clamp(36px,6.8vw,76px);line-height:1.12;margin:0 0 19px;letter-spacing:-.085em;font-weight:760}.hero>p{margin:0 0 33px;color:var(--mute);font-size:clamp(14px,2vw,18px);line-height:1.6}.composer{border:1px solid #d8cbea;background:#fff;border-radius:20px;text-align:left;padding:13px;box-shadow:0 17px 65px #32206412}.composer textarea{width:100%;border:0;padding:13px 12px;resize:vertical;min-height:100px;background:transparent;color:var(--ink);line-height:1.55}.composer textarea:focus{outline:none}.composer:focus-within{border-color:#9277dc;box-shadow:0 14px 64px #6d4eb025}.composer-actions{display:flex;align-items:center;justify-content:space-between;padding:3px 0 0 10px;gap:10px}.hint{color:var(--mute);font-size:12px}.samples{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:22px 0 16px}.chip{color:#493567;border-radius:999px;background:#ffffffcf}.chip i{font-style:normal;color:var(--accent);margin-right:6px}.resume{margin-top:9px}.menu{position:relative}.menu summary{list-style:none;cursor:pointer;color:var(--mute);font-size:13px}.menu summary::-webkit-details-marker{display:none}.menu div{position:absolute;right:0;z-index:5;margin-top:12px;padding:7px;background:#fff;border:1px solid var(--border);box-shadow:0 8px 36px #30224820;border-radius:12px}
+#work{min-height:calc(100svh - 68px);display:grid;grid-template-columns:minmax(235px,305px) minmax(0,1fr);gap:16px;max-width:1700px;margin:auto;padding:18px}.sidebar,.stage{border:1px solid var(--border);border-radius:17px;background:#fff;min-width:0}.sidebar{display:flex;flex-direction:column;padding:19px;gap:20px}.sidebar h2,.stage h2{font-size:15px;margin:0}.conversation{display:grid;gap:13px}.caption{font-size:12px;font-weight:650;color:var(--mute);margin:0 0 5px}.plan{margin:0;padding:0 0 0 18px;font-size:13px;line-height:1.7}.steps{display:flex;flex-wrap:wrap;gap:5px 17px;list-style:none;margin:0 0 8px;padding:0;color:var(--mute)}.steps li:before{content:'○ '}.steps li[data-state=active]{color:#502d79;font-weight:700}.steps li[data-state=active]:before{content:'● '}.steps li[data-state=done]{color:#216546}.steps li[data-state=done]:before{content:'✓ '}.bubble{margin:0;padding:11px 13px;border-radius:11px;background:#f2ecfb;font-size:13px;line-height:1.6;overflow-wrap:anywhere;max-height:180px;overflow:auto;white-space:pre-wrap}.sidebar form{margin-top:auto}.sidebar textarea{width:100%;min-height:94px;padding:11px;border:1px solid var(--border);border-radius:11px;resize:vertical;line-height:1.55;color:var(--ink)}.sidebar label{font-size:13px;font-weight:650;display:block;margin-bottom:8px}.sidebar form .primary{margin-top:8px;float:right}.stage{overflow:hidden;display:flex;flex-direction:column;min-height:min(760px,calc(100svh - 105px))}.stage-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--border)}.stage-label,.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.stage h2{white-space:nowrap}.status{font-size:11px;border-radius:999px;padding:4px 8px;color:#4b308c;background:#f0eafa;font-weight:650}.status[data-kind=ready]{color:#155745;background:#e6f4ee}.status[data-kind=failed]{color:#8f3725;background:#fff0eb}.icon{padding:7px 9px;font-size:12px}.icon[aria-pressed=true]{background:#eee7fb;border-color:#d8c8f0;color:var(--deep)}.status-area{padding:10px 14px;border-bottom:1px solid var(--border);background:#fbf9fe;color:#502d79;font-size:13px}.status-area[data-kind=failed]{background:#fff4ef;color:#76301f}.status-line{display:flex;justify-content:space-between;align-items:center;gap:12px}.bar{height:3px;overflow:hidden;border-radius:4px;background:#e8e0f4;margin-top:9px}.bar span{display:block;height:100%;width:32%;border-radius:4px;background:#805bd8;animation:motion 1.6s infinite ease-in-out}@keyframes motion{0%{transform:translateX(-100%)}100%{transform:translateX(322%)}}.preview-wrap{display:flex;justify-content:center;flex:1;min-height:550px;background:#eae5f1}.preview-wrap[data-device=phone]{padding:12px}.preview-wrap iframe{flex:0 1 auto;display:block;border:0;width:100%;min-width:0;background:#f9f7fc}.preview-wrap[data-device=phone] iframe{width:375px;max-width:100%;border-radius:12px}.empty{padding:35px;text-align:center;align-self:center;color:var(--mute)}.empty strong{color:var(--ink);font-size:21px;display:block;margin:13px 0}.empty .mark{margin:auto;width:45px;height:45px;font-size:26px;background:#e4d5fb;color:#5b36ad}.empty p{font-size:13px;margin:0}.storage-note{color:#773225;margin:0;background:#fff3ed;padding:10px 15px;font-size:13px}.dialog{width:min(760px,calc(100% - 28px));max-height:85vh;padding:15px;border-radius:16px;border:1px solid var(--border);color:var(--ink)}.dialog::backdrop{background:#251a3a70}.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.dialog-head h2{margin:0;font-size:17px}.dialog pre{max-height:62vh;overflow:auto;padding:15px;border-radius:9px;background:#241d37;color:#f2eafa;font-size:12px}
+@media(max-width:710px){.top{padding:0 13px;height:61px}.brand{font-size:18px}.mode{padding-left:8px}.top-actions{gap:8px}#home{padding-top:77px}.hero h1{letter-spacing:-.065em}.composer textarea{min-height:118px}.hint{display:none}.composer-actions{justify-content:flex-end}#work{display:flex;flex-direction:column;padding:8px;gap:10px}.stage{order:-1;min-height:550px}.preview-wrap{min-height:480px}.preview-wrap[data-device=phone]{padding:0}.stage-top{padding:9px}.toolbar{gap:4px}.icon{padding:6px}.sidebar{padding:14px}.sidebar form{display:flow-root}}
+.view-tabs{display:flex;align-items:center;gap:3px;padding:3px;border:1px solid #e9e1f4;background:#f6f1fa;border-radius:11px}.view-tabs button{border:1px solid transparent;background:transparent}.view-tabs button[aria-pressed=true]{background:#fff;border-color:#ddd1ee;color:var(--deep);box-shadow:0 1px 3px #473b6712}.view-tabs button:hover{color:var(--deep)}.stage-label .status{margin-left:2px}
+.workspace-panel{display:flex;flex:1;flex-direction:column;min-width:0;background:#faf8fc}.panel-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 15px;border-bottom:1px solid var(--border);background:white}.panel-bar h2{font-size:13px}.panel-bar input,.panel-bar select{border:1px solid var(--border);border-radius:8px;font:inherit;font-size:13px;padding:8px;background:#fff;color:var(--ink);max-width:100%}.view-actions{display:flex;flex-wrap:wrap;gap:7px}.view-actions .primary,.view-actions .plain{font-size:12px;padding:8px 11px}.code-shell{display:grid;grid-template-columns:minmax(95px,153px) minmax(0,1fr);flex:1;gap:0;min-height:500px}.file-rail{border-right:1px solid var(--border);background:#fff;padding:14px 10px;font-size:12px;color:var(--mute);min-width:0}.file-rail strong{display:block;color:var(--deep);background:#f0eafa;border-radius:8px;padding:9px;margin-top:10px;word-break:break-word}.editor-shell{display:flex;flex-direction:column;background:#fff;min-width:0}.editor-shell .code-status{padding:9px 14px;border-bottom:1px solid var(--border);color:var(--mute);font-size:12px;min-height:36px;overflow-wrap:anywhere}.editor-shell textarea{display:block;resize:vertical;flex:1;min-height:450px;width:100%;padding:16px;border:none;background:#fbfaff;color:#25183b;font:13px/1.65 "IBM Plex Mono",ui-monospace,monospace;tab-size:2;overflow:auto;white-space:pre}.editor-shell textarea:focus-visible{outline-offset:-2px}
+.asset-empty{padding:32px 18px;color:var(--mute);font-size:14px;text-align:center;margin:auto}.asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,185px),1fr));gap:12px;padding:14px}.asset-card{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:white;min-width:0}.asset-thumb{width:100%;aspect-ratio:16/10;display:grid;place-items:center;padding:0;border:none;background:#eee9f2;color:var(--mute);overflow:hidden}.asset-thumb img,.asset-thumb video{width:100%;height:100%;max-height:180px;object-fit:contain}.asset-thumb span{padding:8px;font-size:12px}.asset-info{padding:11px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}.asset-info strong{font-size:13px;overflow-wrap:anywhere}.asset-info small{color:var(--mute);grid-column:1;font-size:11px}.asset-info button{grid-column:2;grid-row:1/3;align-self:center}.asset-feedback{color:var(--mute);padding:0 15px;font-size:12px;overflow-wrap:anywhere}.asset-feedback:empty{display:none}#asset-title{overflow-wrap:anywhere;white-space:normal}#asset-detail{margin:12px 0;display:grid;place-items:center;min-height:130px;background:#eee9f2;border-radius:9px;overflow:hidden}#asset-detail img,#asset-detail video{display:block;max-width:100%;max-height:65vh}
+@media(max-width:710px){.stage-label{gap:4px}.view-tabs{gap:1px}.view-tabs button{padding:5px 7px}.code-shell{grid-template-columns:1fr}.file-rail{padding:5px 9px;border-right:0;border-bottom:1px solid var(--border)}.file-rail strong{display:inline-block;margin:0 0 0 8px;padding:5px}.editor-shell textarea{font-size:12px;padding:10px}.asset-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,137px),1fr));padding:10px}.panel-bar{padding:9px}}
+.file-list{display:grid;gap:4px;margin-top:8px}.file-list button{border:0;color:var(--ink);background:transparent;border-radius:7px;text-align:left;padding:7px;font:inherit;overflow-wrap:anywhere}.file-list button[aria-pressed=true]{background:#ece3f9;color:var(--deep);font-weight:700}.file-list button:hover{background:#eee7f8}@media(max-width:710px){.file-list{display:flex;flex-wrap:wrap;gap:4px}.file-list button{padding:5px 7px}}
+.top-actions{flex-wrap:wrap;justify-content:flex-end}#release-dialog{width:min(495px,calc(100% - 24px));padding:20px}.release-copy{font-size:13px;line-height:1.55;color:var(--mute)}.release-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.release-actions a{text-decoration:none}#release-link{padding:9px;width:100%;border:1px solid var(--border);font:12px ui-monospace,monospace;border-radius:8px;color:var(--ink)}#released-preview{display:block;width:100%;height:calc(100svh - 117px);border:0;background:#faf8fc}.release-preview-title{padding:13px 20px;background:white;border-bottom:1px solid var(--border);font-size:14px}.release-preview-title span{margin-left:10px;color:var(--mute);font-size:12px}.release-error{padding:20px;color:var(--mute)}
+@media(max-width:710px){.top{min-height:61px;height:auto;padding-block:7px}.mode{display:none}.top-actions{gap:4px}.top-actions button{font-size:11px;padding:7px}.top-actions summary{font-size:11px}}
+#release-dialog{width:min(540px,calc(100% - 24px));padding:20px}.release-card{margin-top:12px;padding:13px;border:1px solid var(--border);border-radius:12px;background:#fcfaff}.release-heading{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:7px}.release-heading h3{font-size:14px;margin:0}.release-card .release-copy{margin:8px 0}.release-card [role=status]:empty{display:none}.release-card input{min-width:0;width:100%;padding:9px;border:1px solid var(--border);border-radius:8px;color:var(--ink);background:#fff;font:inherit;font-size:13px}.release-card input#release-link{font:12px ui-monospace,monospace}.danger{color:#872d3f;border-color:#efcad4}.unpublish-confirmation{margin-top:10px;padding:9px 10px;border-radius:8px;background:#fff0f3;color:#713047;font-size:12px}.unpublish-confirmation p{margin:0 0 7px}
+@media(max-width:430px){#release-dialog{padding:13px}.release-card{padding:9px}}
+@media(prefers-reduced-motion:reduce){.bar span{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true">✦</span> Idea Studio <span class="mode">交互原型</span></div>
+  <div class="top-actions" id="studio-actions">
+    <details class="menu" id="demo-menu"><summary>演示设置</summary><div><button id="simulate" class="plain" type="button">模拟下次失败</button></div></details>
+    <button id="export-project" class="plain" type="button" hidden>导出项目</button>
+    <button id="publish-button" class="primary" type="button" hidden>发布管理</button>
+    <button id="new" class="plain" type="button" hidden>＋ 新想法</button>
+  </div>
+</header>
+<p id="storage-warning" class="storage-note" hidden role="alert">当前结果仍可操作。这次更新未能存入浏览器，刷新后可能无法恢复。</p>
+<p class="storage-note" id="export-status" role="alert" hidden></p>
+<main id="home">
+  <section class="hero">
+    <h1>你想做点什么？</h1>
+    <p>写下你的想法，在浏览器里试用第一版应用。</p>
+    <form id="build" class="composer">
+      <textarea id="idea" aria-label="你的想法" maxlength="1000" placeholder="例如，做一个小店库存工具，能录入商品、查看数量和处理缺货记录。"></textarea>
+      <div class="composer-actions"><span class="hint">从一个具体的需求开始</span><button id="submit-idea" class="primary" type="submit" disabled>生成应用 →</button></div>
+    </form>
+    <div id="samples" class="samples" aria-label="推荐想法"></div>
+    <button id="resume" class="text-button resume" type="button" hidden>继续上次的想法 →</button>
+  </section>
+</main>
+<main id="work" hidden>
+  <aside class="sidebar">
+    <h2>工作台</h2>
+    <div class="conversation">
+      <div><p class="caption">你的想法</p><p id="project-idea" class="bubble"></p></div>
+      <div id="plan-note" hidden><p class="caption">智能体整理的功能要点</p><ul id="plan" class="plan"></ul></div>
+      <div id="revision-note" hidden><p class="caption">最近一次修改</p><p id="project-edit" class="bubble"></p></div>
+    </div>
+    <form id="revise" hidden>
+      <label for="edit">修改想法</label>
+      <textarea id="edit" maxlength="1000" placeholder="告诉我你想调整的地方"></textarea>
+      <button id="submit-edit" class="primary" type="submit" disabled>提交修改</button>
+    </form>
+  </aside>
+  <section class="stage" aria-label="项目视图">
+    <header class="stage-top">
+      <div class="stage-label">
+        <nav class="view-tabs" aria-label="工作台视图">
+          <button class="icon" type="button" data-view="preview" aria-pressed="true">预览</button>
+          <button class="icon" type="button" data-view="code" aria-pressed="false">代码</button>
+          <button class="icon" type="button" data-view="assets" aria-pressed="false">素材</button>
+        </nav>
+        <span id="badge" class="status"></span>
+      </div>
+      <div class="toolbar" id="toolbar" hidden>
+        <button id="desktop" class="icon" type="button" aria-pressed="true">桌面预览</button>
+        <button id="phone" class="icon" type="button" aria-pressed="false">手机预览</button>
+      </div>
+      <div id="code-tools" class="view-actions" hidden>
+        <input id="upload-code" type="file" multiple hidden>
+        <button id="upload-html-button" class="plain" type="button">上传文件</button>
+        <button id="download-html" class="plain" type="button">下载文件</button>
+        <button id="apply-html" class="primary" type="button">应用到预览</button>
+      </div>
+      <div id="asset-tools" class="view-actions" hidden>
+        <input id="upload-assets" type="file" accept="image/*,video/*" multiple hidden>
+        <button id="upload-assets-button" class="primary" type="button">上传素材</button>
+      </div>
+    </header>
+    <div id="status-area" class="status-area" hidden>
+      <ol id="steps" class="steps" aria-label="智能体步骤"></ol>
+      <div class="status-line"><div><strong id="status-title" role="status"></strong> <span id="elapsed"></span></div><button class="plain" id="retry" type="button" hidden>重试</button></div>
+      <div id="bar" class="bar" role="progressbar" aria-label="任务进行中"><span></span></div>
+    </div>
+    <div id="preview-wrap" class="preview-wrap">
+      <div id="empty" class="empty"><span class="mark" aria-hidden="true">✦</span><strong id="empty-title"></strong><p id="empty-copy"></p></div>
+      <iframe id="preview" title="可交互应用预览" sandbox="allow-scripts allow-forms" hidden></iframe>
+    </div>
+    <section class="workspace-panel" id="code-panel" aria-label="代码编辑" hidden>
+      <div class="code-shell">
+        <aside class="file-rail">项目文件 <div id="file-list" class="file-list"></div></aside>
+        <div class="editor-shell">
+          <div class="code-status" role="status"><strong id="editor-file"></strong> <span id="code-state"></span> <span id="code-feedback"></span></div>
+          <textarea aria-label="编辑源码" id="code-editor" spellcheck="false" wrap="off"></textarea>
+        </div>
+      </div>
+    </section>
+    <section class="workspace-panel" id="assets-panel" aria-label="项目素材" hidden>
+      <header class="panel-bar">
+        <h2>项目素材</h2>
+        <div class="view-actions">
+          <input type="search" id="asset-search" aria-label="搜索素材" placeholder="搜索素材">
+          <select id="asset-filter" aria-label="素材类型"><option value="all">全部类型</option><option value="image">图片</option><option value="video">视频</option></select>
+        </div>
+      </header>
+      <p class="asset-feedback" id="asset-feedback" role="status"></p>
+      <p class="asset-empty" id="asset-empty"></p>
+      <div class="asset-grid" id="asset-grid"></div>
+    </section>
+  </section>
+</main>
+<main id="released" hidden>
+  <header class="release-preview-title"><strong>应用发布快照</strong> <span>独立试用</span></header>
+  <p id="release-missing" class="release-error" hidden>没有找到可用的本机发布记录。</p>
+  <iframe id="released-preview" title="发布快照预览" sandbox="allow-scripts allow-forms" hidden></iframe>
+</main>
+<dialog class="dialog" id="release-dialog" aria-labelledby="release-title">
+  <div class="dialog-head"><h2 id="release-title">发布管理</h2>
+    <button id="close-release" type="button" class="plain" aria-label="关闭发布管理">关闭</button></div>
+  <section class="release-card">
+    <div class="release-heading"><h3>发布状态</h3><span id="publication-state" class="status">未发布</span></div>
+    <p class="release-copy" id="release-time">本机发布使用当前已应用的版本。</p>
+    <p id="release-warning" class="storage-note" hidden>编辑区还有未应用的源码，本次使用已应用版本。</p>
+    <div class="release-actions">
+      <button id="publish-snapshot" class="primary" type="button">发布</button>
+      <button id="unpublish-snapshot" class="plain danger" type="button" hidden>取消发布</button>
+    </div>
+    <div class="unpublish-confirmation" id="unpublish-confirmation" hidden>
+      <p>取消后，本机发布链接将失效。应用和工作台草稿仍会保留。</p>
+      <div class="release-actions">
+        <button id="keep-release" class="plain" type="button">保持发布</button>
+        <button id="confirm-unpublish" class="plain danger" type="button">确认取消发布</button>
+      </div>
+    </div>
+    <p id="release-status" class="release-copy" role="status"></p>
+  </section>
+  <div id="release-output" hidden>
+    <section class="release-card">
+      <div class="release-heading"><h3><label for="release-link">本机发布链接</label></h3></div>
+      <input id="release-link" type="text" readonly>
+      <p class="release-copy">在当前浏览器打开，检查这一版应用。</p>
+      <div class="release-actions">
+        <a class="plain" id="open-release" target="_blank" rel="noopener">打开发布版 ↗</a>
+      </div>
+    </section>
+  </div>
+</dialog>
+<dialog class="dialog" id="asset-dialog" aria-labelledby="asset-title">
+  <div class="dialog-head"><h2 id="asset-title"></h2><div class="view-actions">
+    <button class="plain" id="asset-dialog-download" type="button">下载原文件</button>
+    <button class="plain" id="close-asset" type="button" aria-label="关闭素材预览">关闭</button>
+  </div></div>
+  <div id="asset-detail"></div>
+</dialog>
+<script>
+const examples = [
+  {id:'event', features:['录入报名人和人数', '切换审核状态', '筛选和汇总待处理记录'], icon:'◈', title:'活动报名审核', label:'报名人', detail:'报名人数', unit:'人', kind:'number', summary:'登记报名信息，核对人数，跟进审核状态。', prompt:'做一个活动报名审核工具，能录入报名人和人数、切换审核状态，并查看待处理记录。', rows:[['周末读书会',12,false],['城市漫步小组',8,true]]},
+  {id:'inventory', features:['录入商品和库存数量', '标记已处理的商品', '查看待处理数量'], icon:'▤', title:'小店库存工作台', label:'商品名称', detail:'库存数量', unit:'件', kind:'number', summary:'录入库存，集中查看变更和处理状态。', prompt:'做一个小店库存工作台，能添加商品、记录库存数量，并标记已处理的商品。', rows:[['燕麦奶',18,false],['法压滤纸',32,true]]},
+  {id:'travel', features:['按日期添加行程', '标记准备完成', '查看待准备项目'], icon:'↗', title:'旅行行程规划', label:'行程名称', detail:'日期', unit:'', kind:'date', summary:'按日期安排活动，随时更新准备状态。', prompt:'做一个旅行行程规划器，能按日期添加行程，查看待准备项目并标记完成。', rows:[['抵达后办理入住','2026-12-22',false],['订博物馆门票','2026-12-23',true]]},
+  {id:'generic', features:['添加业务记录', '切换处理状态', '搜索和筛选记录'], title:'项目记录工作台', label:'记录名称', detail:'备注', unit:'', kind:'text', summary:'添加业务记录并跟踪处理状态。', rows:[['示例记录','已收集资料',false],['准备下一次会议','等待确认',true]]}
+];
+const $ = (id) => document.getElementById(id);
+const key = 'idea-studio-interaction-v1';
+let state = {view:'home',current:null,pending:null};
+try {
+  const saved = JSON.parse(localStorage.getItem(key) || 'null');
+  if (saved) state = saved;
+} catch { $('storage-warning').hidden = false; }
+const wasInterrupted = state.pending?.status === 'running';
+if (wasInterrupted) {
+  state.pending.status = 'failed';
+  state.pending.interrupted = true;
+}
+let renderedId = null;
+let taskTimer = null;
+const stepDelay = 800;
+const stepNames = {build:['梳理需求','制作应用','检查运行'],edit:['修改应用','检查运行']};
+// randomUUID is missing when the file is opened outside a secure context.
+const newId = () => globalThis.crypto?.randomUUID?.() ??
+  Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+let failNext = false;
+let activeView = 'preview';
+let editingId = null;
+
+
+function save() {
+  try {
+    localStorage.setItem(key, JSON.stringify(state));
+    $('storage-warning').hidden = true;
+  } catch {
+    $('storage-warning').hidden = false;
+  }
+}
+function updateInputs() {
+  $('submit-idea').disabled = !$('idea').value.trim();
+  $('submit-edit').disabled = !$('edit').value.trim() || state.pending?.status === 'running';
+}
+function render() {
+  const task = state.pending;
+  const current = state.current;
+  const onHome = state.view === 'home';
+  const running = task?.status === 'running';
+  const failed = task?.status === 'failed';
+  const visible = current && (!task || task.type === 'edit');
+  $('home').hidden = !onHome;
+  $('work').hidden = onHome;
+  $('new').hidden = onHome;
+  $('new').disabled = running;
+  $('export-project').hidden = onHome || !visible;
+  $('publish-button').hidden = onHome || !visible;
+  $('publish-button').disabled = running;
+  $('resume').hidden = !current && !task;
+  if (onHome) { updateInputs(); return; }
+  $('project-idea').textContent = task?.type === 'build' ? task.input : (current?.idea ?? '');
+  $('revision-note').hidden = task?.type !== 'edit' && !current?.lastEdit;
+  $('project-edit').textContent = task?.type === 'edit' ? task.input : (current?.lastEdit ?? '');
+  $('revise').hidden = !visible;
+  $('preview').hidden = !visible;
+  $('empty').hidden = Boolean(visible);
+  $('empty-title').textContent = failed ? '这次生成未完成' : '应用预览即将就绪';
+  $('empty-copy').textContent = failed ? '原来的想法已保留，可以重试。' : '就绪后将在这里直接打开应用。';
+  $('badge').dataset.kind = failed ? 'failed' : visible && !running ? 'ready' : 'running';
+  $('badge').textContent = visible && task ? '上一版本 · V' + current.version :
+    failed ? '待重试' : running ? '准备中' : '可试用 · V' + (current?.version ?? 1);
+  $('status-area').hidden = !task;
+  $('status-area').dataset.kind = failed ? 'failed' : 'running';
+  $('status-title').textContent = failed ? (task.interrupted ? '页面已刷新，本次任务可以重试' : task.type === 'edit' ? '这次修改未完成' : '这次生成未完成') :
+    task?.type === 'edit' ? '正在更新应用' : '正在生成应用';
+  $('retry').hidden = !failed;
+  $('bar').hidden = !running;
+  if (!running) $('elapsed').textContent = '';
+  if (visible && renderedId !== current.frameId) {
+    $('preview').srcdoc = inlineProject(committedFiles(current));
+    renderedId = current.frameId;
+  }
+  if (editingId !== current?.frameId) {
+    editingId = current?.frameId;
+    readAppliedFiles();
+    $('code-feedback').textContent = '';
+  }
+  refreshView();
+  updateInputs();
+  tick();
+}
+function renderSteps() {
+  const task = state.pending;
+  const running = task?.status === 'running';
+  const names = stepNames[task?.type] || [];
+  const active = running ? Math.min(names.length - 1, Math.floor((Date.now() - task.startedAt) / stepDelay)) : 0;
+  $('steps').hidden = !running;
+  const signature = running ? task.startedAt + ':' + active : '';
+  if ($('steps').dataset.signature !== signature) {
+    $('steps').dataset.signature = signature;
+    $('steps').replaceChildren(...(running ? names : []).map((name,index) => {
+      const item = document.createElement('li');
+      item.textContent = name;
+      item.dataset.state = index < active ? 'done' : index === active ? 'active' : 'waiting';
+      return item;
+    }));
+  }
+  const building = task?.type === 'build';
+  const config = building ? (running && active > 0 ? findExample(task.input) : null) : state.current?.config;
+  const features = config ? examples.find(({id}) => id === config.id)?.features ?? [] : [];
+  $('plan-note').hidden = !features.length;
+  if ($('plan').dataset.key !== features.join()) {
+    $('plan').dataset.key = features.join();
+    $('plan').replaceChildren(...features.map((text) => Object.assign(document.createElement('li'),{textContent:text})));
+  }
+}
+function tick() {
+  if (state.view === 'work') renderSteps();
+  if (state.pending?.status !== 'running') return;
+  const seconds = Math.max(0, Math.floor((Date.now() - state.pending.startedAt) / 1000));
+  const label = '· 已等待 ' + seconds + ' 秒';
+  if ($('elapsed').textContent !== label) $('elapsed').textContent = label;
+}
+setInterval(tick, 250);
+
+function findExample(text) {
+  if (/库存|商品|进货/.test(text)) return examples[1];
+  if (/行程|旅行|旅程/.test(text)) return examples[2];
+  if (/报名|活动|审核/.test(text)) return examples[0];
+  return examples[3];
+}
+
+function previewApp(config, initialRecords, frameId, version) {
+  let records = initialRecords;
+  const name = document.getElementById('name');
+  const value = document.getElementById('value');
+  const list = document.getElementById('records');
+  const filter = document.getElementById('filter');
+  const search = document.getElementById('search');
+  function draw() {
+    const done = records.filter((record) => record.done).length;
+    document.getElementById('total').textContent = records.length;
+    document.getElementById('waiting').textContent = records.length - done;
+    document.getElementById('done').textContent = done;
+    list.replaceChildren();
+    const query = search.value.trim().toLocaleLowerCase();
+    const shown = records.filter((record) => (
+      (!query || record.name.toLocaleLowerCase().includes(query)) &&
+      (filter.value === 'all' || (filter.value === 'done' ? record.done : !record.done))
+    ));
+    for (const record of shown) {
+      const row = document.createElement('li');
+      const detail = document.createElement('div');
+      const heading = document.createElement('strong');
+      const description = document.createElement('small');
+      const status = document.createElement('span');
+      const action = document.createElement('button');
+      heading.textContent = record.name;
+      description.textContent = record.value + (config.unit ? ' ' + config.unit : '');
+      status.textContent = record.done ? '已处理' : '待处理';
+      status.className = record.done ? 'complete' : 'waiting';
+      action.textContent = record.done ? '恢复待处理' : '标记完成';
+      action.setAttribute('aria-label', action.textContent + ' ' + record.name);
+      action.addEventListener('click', () => {
+        const previous = record.done;
+        record.done = !previous;
+        commit(record.done ? '已标记完成' : '已恢复待处理');
+      });
+      detail.append(heading, description);
+      row.append(detail, status, action);
+      list.append(row);
+    }
+    if (!shown.length) {
+      const empty = document.createElement('li');
+      empty.textContent = '没有符合条件的记录';
+      list.append(empty);
+    }
+  }
+  function commit(message) {
+    draw();
+    document.getElementById('feedback').textContent = message;
+    parent.postMessage({type:'idea-preview-records',frameId,version,records}, '*');
+  }
+  document.getElementById('entry').addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!name.value.trim() || !value.value.trim()) return;
+    records = [{name:name.value.trim(),value:value.value.trim(),done:false}, ...records];
+    event.target.reset();
+    commit('已添加记录');
+    name.focus();
+  });
+  filter.addEventListener('change', draw);
+  search.addEventListener('input', draw);
+  draw();
+}
+
+const appCss = [
+  ':root{font:14px Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#202027;background:#f5f5ef}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}',
+  '.wrap{max-width:1000px;margin:auto;padding:clamp(15px,4vw,38px)}.hero{border-radius:17px;background:#202c28;color:#fff;padding:clamp(16px,4vw,34px);min-width:0}.meta{display:flex;gap:9px;flex-wrap:wrap;color:#cae1b9;font-size:12px}.hero h1{font-size:clamp(25px,6vw,44px);line-height:1.15;letter-spacing:-.06em;margin:13px 0 9px}.hero p{margin:0;color:#e0e8db;line-height:1.55}',
+  '.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:15px 0}.metric,.panel{background:#fff;border:1px solid #dedfd4;border-radius:12px}.metric{padding:12px;min-width:0}.metric span{color:#4d584a;font-size:12px;display:block}.metric b{font-size:clamp(19px,4vw,28px);margin-top:4px;display:block}.metric:nth-child(2){background:#e8efda;border-color:#d9e5c6}',
+  '.ops{display:grid;grid-template-columns:minmax(165px,.35fr) minmax(0,1fr);gap:12px;align-items:start}.panel{padding:15px;min-width:0}.panel h2{font-size:15px;margin:0 0 13px}label{display:block;font-size:12px;font-weight:650;margin:0 0 9px}input,select{display:block;background:#fff;color:#242925;border:1px solid #d5dacf;border-radius:8px;min-width:0;width:100%;padding:8px;margin-top:5px}.action,input,select,button:focus-visible{outline-color:#3e632c}.action{background:#263d30;color:#fff;border:0;border-radius:8px;padding:9px 10px;width:100%;cursor:pointer;font-weight:650}.filters{display:grid;grid-template-columns:minmax(50px,1fr) minmax(95px,.45fr);gap:7px}.filters input,.filters select{margin:0}ul{list-style:none;padding:0;margin:9px 0 0}',
+  'li{padding:10px 0;border-top:1px solid #edede7;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:7px;overflow-wrap:anywhere}li strong,li small{display:block}li small{color:#5c645c;margin-top:3px}.complete,.waiting{border-radius:99px;padding:3px 6px;font-size:11px;white-space:nowrap}.complete{background:#e2efde;color:#285138}.waiting{background:#f6ecd0;color:#654a15}.focus-pending li:has(.waiting){background:#fff6db;border-radius:8px;padding-inline:7px}li button{font-size:11px;border-radius:7px;border:1px solid #d5dacf;background:#fff;padding:6px;color:#24372c;cursor:pointer;white-space:nowrap}.feedback{color:#315643;font-size:12px;min-height:16px;margin:8px 0 0}',
+  '@media(max-width:630px){.ops{grid-template-columns:1fr}.wrap{padding:13px}.metric{padding:9px}.panel{padding:12px}}'
+].join('\n');
+const startData = '/* idea-studio-data-start */';
+const endData = '/* idea-studio-data-end */';
+function encodedAppData(config, records, frameId, version) {
+  return JSON.stringify([config,records,frameId,version]).replace(/</g,'\\u003c');
+}
+function makeHtml(config, records, frameId, version) {
+  const safeJson = encodedAppData(config, records, frameId, version);
+  const heading = config.title;
+  return [
+    '<!doctype html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>',heading,'</title>\n<style>\n',appCss,
+    '\n</style>\n</head>\n<body>\n<main class="wrap',config.emphasizePending ? ' focus-pending' : '','"><header class="hero"><div class="meta"><span>示例应用</span>',
+    version > 1 ? '<span>根据反馈更新的版本</span>' : '', '</div><h1>',heading,'</h1><p>',config.summary,
+    '</p></header><section class="metrics" aria-label="记录概况"><div class="metric"><span>全部记录</span><b id="total">0</b></div><div class="metric"><span>待处理</span><b id="waiting">0</b></div><div class="metric"><span>已处理</span><b id="done">0</b></div></section>',
+    '<section class="ops"><form class="panel" id="entry"><h2>添加记录</h2><label>',config.label,'<input id="name" required maxlength="80" autocomplete="off"></label><label>',config.detail,
+    '<input id="value" type="',config.kind,'" required maxlength="80"',config.kind === 'number' ? ' min="0" max="1000000" step="1"' : '',
+    '></label><button class="action" type="submit">添加记录</button><p id="feedback" class="feedback" role="status"></p></form><section class="panel"><h2>记录</h2><div class="filters"><input id="search" placeholder="搜索记录" aria-label="搜索记录"><select id="filter" aria-label="筛选状态"><option value="all">全部</option><option value="waiting">待处理</option><option value="done">已处理</option></select></div><ul id="records"></ul></section></section></main>',
+    '\n<script>\n(',previewApp.toString(),')(...',startData,safeJson,endData,');\n</scr','ipt>\n</body>\n</html>'
+  ].join('');
+}
+
+function start(type, input) {
+  if (state.pending?.status === 'running' || !input.trim()) return;
+  const task = {type,input,startedAt:Date.now(),status:'running'};
+  const willFail = failNext;
+  failNext = false;
+  $('simulate').textContent = '模拟下次失败';
+  state.view = 'work';
+  state.pending = task;
+  if (type === 'build') activeView = 'preview';
+  save();
+  render();
+  clearTimeout(taskTimer);
+  taskTimer = setTimeout(() => {
+    if (state.pending !== task) return;
+    if (willFail) {
+      task.status = 'failed';
+    } else {
+      const config = type === 'edit'
+        ? {...state.current.config, emphasizePending:/待处理|待审核|未完成/.test(input)}
+        : findExample(input);
+      const records = type === 'edit' ? state.current.records :
+        config.rows.map(([name,value,done]) => ({name,value:String(value),done}));
+      const version = type === 'edit' ? state.current.version + 1 : 1;
+      const frameId = newId();
+      state.current = {
+        config,records,version,frameId,
+        projectId:type === 'edit' ? projectKey() : frameId,
+        idea:type === 'edit' ? state.current.idea : input,
+        lastEdit:type === 'edit' ? input : '',
+        html:makeHtml(config,records,frameId,version),
+        files:type === 'edit' ? (state.current.files || []) : [],
+        releaseId:type === 'edit' ? state.current.releaseId : null
+      };
+      state.pending = null;
+      $('edit').value = '';
+    }
+    save();
+    render();
+  }, stepDelay * stepNames[type].length);
+}
+
+for (const example of examples.slice(0,3)) {
+  const button = document.createElement('button');
+  const marker = document.createElement('i');
+  button.type = 'button';
+  button.className = 'chip';
+  marker.textContent = example.icon;
+  marker.setAttribute('aria-hidden','true');
+  button.append(marker,example.title);
+  button.addEventListener('click', () => { $('idea').value = example.prompt; updateInputs(); $('idea').focus(); });
+  $('samples').append(button);
+}
+$('idea').addEventListener('input',updateInputs);
+$('edit').addEventListener('input',updateInputs);
+$('build').addEventListener('submit', (event) => {event.preventDefault(); start('build',$('idea').value.trim());});
+$('revise').addEventListener('submit', (event) => {event.preventDefault(); start('edit',$('edit').value.trim());});
+$('retry').addEventListener('click', () => start(state.pending.type,state.pending.input));
+$('resume').addEventListener('click', () => {state.view = 'work'; setView('preview'); save(); render();});
+$('new').addEventListener('click', () => {state.view = 'home'; $('idea').value = ''; save(); render(); $('idea').focus();});
+$('simulate').addEventListener('click', () => {failNext = !failNext; $('simulate').textContent = failNext ? '取消模拟失败' : '模拟下次失败'; $('demo-menu').open = false; });
+for (const device of ['desktop','phone']) {
+  $(device).addEventListener('click', () => {
+    $('preview-wrap').dataset.device = device;
+    for (const button of ['desktop','phone']) $(button).setAttribute('aria-pressed',String(device === button));
+  });
+}
+function refreshView() {
+  const hasApp = Boolean(state.current) && state.pending?.type !== 'build';
+  for (const button of document.querySelectorAll('[data-view]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.view === activeView));
+  }
+  $('preview-wrap').hidden = activeView !== 'preview';
+  $('toolbar').hidden = activeView !== 'preview' || $('preview').hidden;
+  $('code-panel').hidden = activeView !== 'code';
+  $('assets-panel').hidden = activeView !== 'assets';
+  $('code-tools').hidden = activeView !== 'code';
+  $('asset-tools').hidden = activeView !== 'assets';
+  $('code-editor').disabled = !hasApp;
+  $('code-editor').hidden = !hasApp;
+  $('upload-html-button').disabled = !hasApp || state.pending?.status === 'running';
+  $('download-html').disabled = !hasApp || !draftFiles.has(selectedFile);
+  const dirty = hasApp && filesDiffer();
+  $('apply-html').disabled = !dirty || state.pending?.status === 'running';
+  $('code-state').textContent = !hasApp ? '生成应用后可以编辑项目源码。' :
+    dirty ? '有未应用的修改' : '已应用到预览';
+  $('upload-assets-button').disabled = !hasApp;
+}
+
+function setView(view) {
+  activeView = view;
+  refreshView();
+  if (view === 'assets') showAssets();
+}
+
+function downloadFile(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+for (const button of document.querySelectorAll('[data-view]')) {
+  button.addEventListener('click', () => setView(button.dataset.view));
+}
+const utf8 = new TextEncoder();
+const entryFile = 'index.html';
+const projectLimit = 1800000;
+let draftFiles = new Map();
+let selectedFile = entryFile;
+
+function committedFiles(app = state.current) {
+  return new Map(app ? [[entryFile,app.html], ...(app.files || [])] : []);
+}
+function filesDiffer() {
+  const applied = committedFiles();
+  return applied.size !== draftFiles.size || [...draftFiles].some(([name,text]) => applied.get(name) !== text);
+}
+function drawFileList() {
+  const list = $('file-list');
+  list.replaceChildren();
+  for (const name of [...draftFiles.keys()].sort((a,b) => a === entryFile ? -1 : b === entryFile ? 1 : a.localeCompare(b))) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = name;
+    button.setAttribute('aria-pressed', String(name === selectedFile));
+    button.onclick = () => selectFile(name);
+    list.append(button);
+  }
+}
+function selectFile(name) {
+  selectedFile = name;
+  $('editor-file').textContent = draftFiles.has(name) ? name : '';
+  $('code-editor').value = draftFiles.get(name) ?? '';
+  drawFileList();
+  refreshView();
+}
+function readAppliedFiles() {
+  draftFiles = committedFiles();
+  selectFile(entryFile);
+}
+function fileMime(name) {
+  return ({html:'text/html',htm:'text/html',css:'text/css',js:'text/javascript',mjs:'text/javascript',
+    json:'application/json',svg:'image/svg+xml',xml:'application/xml',md:'text/markdown',
+    yaml:'text/yaml',yml:'text/yaml',csv:'text/csv',txt:'text/plain'})[name.split('.').pop().toLowerCase()] || 'text/plain';
+}
+function fileUri(name, text) {
+  return 'data:' + fileMime(name) + ';charset=utf-8,' + encodeURIComponent(text.toWellFormed());
+}
+function resolveFile(raw, from, files) {
+  try {
+    const root = 'https://idea-preview.invalid/';
+    const base = new URL(from,root);
+    const resolved = new URL(raw,base);
+    if (resolved.origin !== base.origin) return null;
+    const name = decodeURIComponent(resolved.pathname.slice(1));
+    return files.has(name) ? name : null;
+  } catch {
+    return null;
+  }
+}
+function getAttribute(tag,name) {
+  return tag.match(new RegExp('\\s' + name + '\\s*=\\s*("[^"]*"|\'[^\']*\'|[^\\s>]+)','i'))?.[1]?.replace(/^["']|["']$/g,'');
+}
+function substituteAttribute(tag,name,url) {
+  const attribute = new RegExp('(\\s' + name + '\\s*=\\s*)("[^"]*"|\'[^\']*\'|[^\\s>]+)','i');
+  return tag.replace(attribute,(_,prefix) => prefix + '"' + url + '"');
+}
+function inlineProject(files, includePolicy = true) {
+  const html = files.get(entryFile) || '';
+  const local = Object.fromEntries([...files].filter(([name]) => name !== entryFile)
+    .map(([name,text]) => [name,fileUri(name,text)]));
+  const rewrites = html.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script\s*>|<(?:link|img)\b[^>]*>/gi, tag => {
+    const opening = tag.match(/^<([a-z]+)\b[^>]*>/i);
+    if (!opening) return tag;
+    const element = opening[1].toLowerCase();
+    const attr = element === 'link' ? 'href' : 'src';
+    const name = resolveFile(getAttribute(opening[0],attr) || '',entryFile,files);
+    if (!name || name === entryFile) return tag;
+    const mime = fileMime(name);
+    if (element === 'script' && mime === 'text/javascript') {
+      return substituteAttribute(opening[0],attr,local[name]) + tag.slice(opening[0].length);
+    }
+    if (element === 'img' && mime === 'image/svg+xml') return substituteAttribute(tag,attr,local[name]);
+    if (element === 'link' && mime === 'text/css' && getAttribute(tag,'rel')?.toLowerCase() === 'stylesheet') {
+      const css = files.get(name).replace(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)"']*))\s*\)/gi,
+        (part,double,single,bare) => {
+          const asset = resolveFile((double ?? single ?? bare).trim(),name,files);
+          return asset && fileMime(asset) === 'image/svg+xml' ? 'url("' + local[asset] + '")' : part;
+        });
+      return substituteAttribute(tag,attr,fileUri(name,css));
+    }
+    return tag;
+  });
+  function localFetch(resources) {
+    const nativeFetch = window.fetch.bind(window);
+    window.fetch = (input, options) => {
+      if (typeof input === 'string') {
+        try {
+          const url = new URL(input,'https://idea-preview.invalid/');
+          const name = decodeURIComponent(url.pathname.slice(1));
+          if (url.origin === 'https://idea-preview.invalid' && Object.hasOwn(resources,name)) {
+            return nativeFetch(resources[name],options);
+          }
+        } catch {}
+      }
+      return nativeFetch(input,options);
+    };
+  }
+  const attachFetch = Object.keys(local).length
+    ? '<script>(' + localFetch.toString() + ')(' + JSON.stringify(local).replace(/</g,'\\u003c') + ');</scr' + 'ipt>'
+    : '';
+  const policy = includePolicy
+    ? '<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; script-src &apos;unsafe-inline&apos; data:; style-src &apos;unsafe-inline&apos; data:; img-src data: blob:; media-src data: blob:; font-src data:; connect-src data:; base-uri &apos;none&apos;; form-action &apos;none&apos;">'
+    : '';
+  const doctype = rewrites.match(/^\s*<!doctype[^>]*>/i);
+  return (doctype?.[0] ?? '<!doctype html>') + policy + attachFetch + rewrites.slice(doctype?.[0].length ?? 0);
+}
+
+function reembedRecords(html, app) {
+  const begin = html.indexOf(startData);
+  const end = html.indexOf(endData,begin + startData.length);
+  if (begin < 0 || end < 0) return html;
+  return html.slice(0,begin + startData.length) + encodedAppData(app.config,app.records,app.frameId,app.version) + html.slice(end);
+}
+
+$('code-editor').addEventListener('input', () => {
+  if (draftFiles.has(selectedFile)) draftFiles.set(selectedFile,$('code-editor').value);
+  $('code-feedback').textContent = '';
+  refreshView();
+});
+$('upload-html-button').addEventListener('click', () => $('upload-code').click());
+$('upload-code').addEventListener('change', async (event) => {
+  const input = event.target;
+  const files = [...input.files];
+  input.value = '';
+  const app = state.current;
+  if (!files.length || !app || state.pending?.status === 'running') return;
+  const imported = [];
+  const skipped = [];
+  for (const file of files) {
+    try {
+      if (file.size > 512000 || /[\\/\x00-\x1f]/.test(file.name) || /^\.{1,2}$/.test(file.name)) throw new Error();
+      const text = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+      if (text.includes(String.fromCharCode(0))) throw new Error();
+      imported.push([file.name,text]);
+    } catch {
+      skipped.push(file.name);
+    }
+  }
+  if (state.current !== app) return;
+  const combined = new Map([...draftFiles,...imported]);
+  if (byteSize(combined) > projectLimit) {
+    $('code-feedback').textContent = '项目源码超过 1.8 MB，未载入这批文件。';
+    return;
+  }
+  draftFiles = combined;
+  if (imported.length) selectFile(imported[0][0]);
+  $('code-feedback').textContent = imported.length + ' 个文件已载入编辑区。' +
+    (skipped.length ? ' 已跳过 ' + skipped.length + ' 个非 UTF-8 或过大的文件。' : '');
+});
+function byteSize(files) {
+  return [...files.values()].reduce((total,text) => total + utf8.encode(text).length,0);
+}
+$('apply-html').addEventListener('click', () => {
+  const app = state.current;
+  const html = draftFiles.get(entryFile);
+  if (!app || !html?.trim() || byteSize(draftFiles) > projectLimit) {
+    $('code-feedback').textContent = '需要有效的 index.html，且项目源码须在 1.8 MB 以内。';
+    return;
+  }
+  app.html = reembedRecords(html, app);
+  app.files = [...draftFiles].filter(([name]) => name !== entryFile);
+  app.edited = true;
+  draftFiles.set(entryFile,app.html);
+  selectFile(selectedFile);
+  renderedId = null;
+  save();
+  setView('preview');
+  render();
+});
+$('download-html').addEventListener('click', () => {
+  if (!draftFiles.has(selectedFile)) return;
+  downloadFile(new Blob([draftFiles.get(selectedFile)], {type:fileMime(selectedFile) + ';charset=utf-8'}), selectedFile);
+});
+
+let assetsDb;
+let assetsRequest = 0;
+let assetUrls = [];
+let detailUrl;
+function getAssetsDb() {
+  if (!assetsDb) {
+    assetsDb = new Promise((resolve, reject) => {
+      const request = indexedDB.open('idea-studio-prototype-assets', 2);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains('files')) db.createObjectStore('files', {keyPath:'id'}).createIndex('project','project');
+        if (!db.objectStoreNames.contains('releases')) db.createObjectStore('releases', {keyPath:'id'});
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+  return assetsDb;
+}
+function projectKey() {
+  return state.pending?.type === 'build' ? null : state.current?.projectId ?? state.current?.frameId ?? null;
+}
+async function listAssets(project) {
+  const db = await getAssetsDb();
+  return new Promise((resolve, reject) => {
+    const request = db.transaction('files').objectStore('files').index('project').getAll(project);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+function assetPreview(asset, detail) {
+  const video = asset.kind === 'video';
+  const media = document.createElement(video ? 'video' : 'img');
+  const url = URL.createObjectURL(asset.file);
+  if (detail) detailUrl = url;
+  else assetUrls.push(url);
+  media.src = url;
+  if (video) {
+    media.controls = detail;
+    media.preload = 'metadata';
+    media.muted = !detail;
+    media.playsInline = true;
+  } else {
+    media.alt = detail ? asset.file.name : '';
+  }
+  media.addEventListener('error', () => {
+    const fallback = document.createElement('span');
+    fallback.textContent = '此浏览器无法预览，可下载原文件。';
+    media.replaceWith(fallback);
+  });
+  return media;
+}
+function viewAsset(asset) {
+  $('asset-title').textContent = asset.file.name;
+  $('asset-detail').replaceChildren(assetPreview(asset, true));
+  $('asset-dialog-download').onclick = () => downloadFile(asset.file, asset.file.name);
+  $('asset-dialog').showModal();
+}
+$('close-asset').addEventListener('click', () => $('asset-dialog').close());
+$('asset-dialog').addEventListener('close', () => {
+  $('asset-detail').replaceChildren();
+  if (detailUrl) URL.revokeObjectURL(detailUrl);
+  detailUrl = null;
+});
+async function showAssets() {
+  const currentRequest = ++assetsRequest;
+  const project = projectKey();
+  const panel = $('asset-grid');
+  for (const url of assetUrls) URL.revokeObjectURL(url);
+  assetUrls = [];
+  panel.replaceChildren();
+  $('asset-empty').hidden = false;
+  $('asset-empty').textContent = project ? '正在读取素材…' : '生成应用后，可以在这里上传项目素材。';
+  if (!project) return;
+  try {
+    const assets = await listAssets(project);
+    if (currentRequest !== assetsRequest || project !== projectKey() || activeView !== 'assets') return;
+    const query = $('asset-search').value.trim().toLocaleLowerCase();
+    const filter = $('asset-filter').value;
+    const visible = assets.filter((asset) => asset.file.name.toLocaleLowerCase().includes(query) &&
+      (filter === 'all' || asset.kind === filter)).sort((a,b) => b.createdAt - a.createdAt);
+    $('asset-empty').hidden = Boolean(visible.length);
+    $('asset-empty').textContent = assets.length ? '没有符合条件的素材。' : '没有项目素材。上传图片或视频后可在这里查看。';
+    for (const asset of visible) {
+      const card = document.createElement('article');
+      card.className = 'asset-card';
+      const view = document.createElement('button');
+      view.type = 'button';
+      view.className = 'asset-thumb';
+      view.setAttribute('aria-label','查看 ' + asset.file.name);
+      view.append(assetPreview(asset,false));
+      view.onclick = () => viewAsset(asset);
+      const info = document.createElement('div');
+      info.className = 'asset-info';
+      const name = document.createElement('strong');
+      name.textContent = asset.file.name;
+      const details = document.createElement('small');
+      details.textContent = (asset.kind === 'image' ? '图片' : '视频') + ' · ' +
+        (asset.file.size < 1024 * 1024 ? Math.max(1,Math.round(asset.file.size / 1024)) + ' KB' :
+        (asset.file.size / (1024 * 1024)).toFixed(1) + ' MB');
+      const download = document.createElement('button');
+      download.type = 'button';
+      download.className = 'icon';
+      download.textContent = '下载';
+      download.setAttribute('aria-label','下载 ' + asset.file.name);
+      download.onclick = () => downloadFile(asset.file, asset.file.name);
+      info.append(name,details,download);
+      card.append(view,info);
+      panel.append(card);
+    }
+  } catch {
+    if (currentRequest === assetsRequest) $('asset-empty').textContent = '浏览器素材存储暂不可用。';
+  }
+}
+$('asset-search').addEventListener('input', showAssets);
+$('asset-filter').addEventListener('change', showAssets);
+$('upload-assets-button').addEventListener('click', () => $('upload-assets').click());
+$('upload-assets').addEventListener('change', async (event) => {
+  const files = Array.from(event.target.files);
+  const project = projectKey();
+  event.target.value = '';
+  if (!project || !files.length) return;
+  const accepted = files.filter((file) => /^(image|video)\//.test(file.type) && file.size <= 30 * 1024 * 1024);
+  const omitted = files.length - accepted.length;
+  if (!accepted.length) {
+    $('asset-feedback').textContent = '请选择单个文件不超过 30 MB 的图片或视频。';
+    return;
+  }
+  try {
+    const db = await getAssetsDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('files', 'readwrite');
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+      for (const file of accepted) {
+        tx.objectStore('files').put({
+          id:newId(),project,kind:file.type.split('/')[0],file,createdAt:Date.now()
+        });
+      }
+    });
+    if (project !== projectKey()) return;
+    $('asset-feedback').textContent = '已上传 ' + accepted.length + ' 项。' +
+      (omitted ? ' 跳过了 ' + omitted + ' 项类型或大小不符的文件。' : '');
+    showAssets();
+  } catch {
+    $('asset-feedback').textContent = '素材未能写入浏览器存储，请重试。';
+  }
+});
+addEventListener('message',(event) => {
+  if (event.source !== $('preview').contentWindow) return;
+  const message = event.data;
+  const app = state.current;
+  if (!app || message?.type !== 'idea-preview-records' || message.frameId !== app.frameId || message.version !== app.version) return;
+  if (!Array.isArray(message.records) || message.records.length > 1000) return;
+  const valid = message.records.every((r) => r && typeof r.name === 'string' && r.name.length <= 80 &&
+    typeof r.value === 'string' && r.value.length <= 80 && typeof r.done === 'boolean');
+  if (!valid) return;
+  app.records = message.records.map(({name,value,done}) => ({name,value,done}));
+  const oldHtml = app.html;
+  app.html = oldHtml.includes(startData) ? reembedRecords(oldHtml,app) :
+    app.edited ? oldHtml : makeHtml(app.config,app.records,app.frameId,app.version);
+  if (draftFiles.get(entryFile) === oldHtml) draftFiles.set(entryFile,app.html);
+  if (selectedFile === entryFile && $('code-editor').value === oldHtml) $('code-editor').value = app.html;
+  save();
+});
+let shownRelease = null;
+let releaseBusy = false;
+function shareLink(release) {
+  const url = new URL(location.href);
+  url.hash = 'release=' + release.id;
+  return url.href;
+}
+async function releaseStore(id, snapshot) {
+  const db = await getAssetsDb();
+  return new Promise((resolve,reject) => {
+    const tx = db.transaction('releases', snapshot ? 'readwrite' : 'readonly');
+    const store = tx.objectStore('releases');
+    const request = snapshot ? store.put(snapshot) : store.get(id);
+    tx.oncomplete = () => resolve(snapshot || request.result);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+function showReleaseButtons() {
+  $('publish-snapshot').disabled = releaseBusy;
+  $('unpublish-snapshot').disabled = releaseBusy;
+  $('confirm-unpublish').disabled = releaseBusy;
+}
+function displayRelease(release) {
+  shownRelease = release?.html ? release : null;
+  $('publication-state').textContent = shownRelease ? '已发布' : '未发布';
+  $('publication-state').dataset.kind = shownRelease ? 'ready' : 'idle';
+  $('release-output').hidden = !shownRelease;
+  $('unpublish-snapshot').hidden = !shownRelease;
+  $('unpublish-confirmation').hidden = true;
+  $('publish-snapshot').textContent = shownRelease ? '发布新版本' : '发布';
+  if (!shownRelease) {
+    $('release-time').textContent = '本机发布使用当前已应用的版本。';
+    return;
+  }
+  const link = shareLink(shownRelease);
+  $('release-link').value = link;
+  $('open-release').href = link;
+  $('release-time').textContent = '快照更新于 ' +
+    new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short'}).format(shownRelease.savedAt);
+}
+
+$('publish-button').addEventListener('click', async () => {
+  const app = state.current;
+  if (!app || state.pending?.status === 'running' || !projectKey()) return;
+  $('release-status').textContent = '';
+  $('release-warning').hidden = !filesDiffer();
+  const release = app.releaseId ? await releaseStore(app.releaseId).catch(() => null) : null;
+  if (state.current !== app) return;
+  displayRelease(release);
+  $('release-dialog').showModal();
+});
+$('close-release').addEventListener('click', () => $('release-dialog').close());
+$('publish-snapshot').addEventListener('click', async () => {
+  const app = state.current;
+  const project = projectKey();
+  if (!app || !project || state.pending?.status === 'running' || releaseBusy) return;
+  const updating = Boolean(shownRelease);
+  releaseBusy = true;
+  showReleaseButtons();
+  $('release-status').textContent = '正在保存发布快照…';
+  try {
+    const files = committedFiles(app);
+    files.set(entryFile, reembedRecords(files.get(entryFile), {...app,records:[]}));
+    const release = {id:shownRelease?.id ?? newId(),project,savedAt:Date.now(),html:inlineProject(files)};
+    await releaseStore(release.id,release);
+    if (state.current !== app) return;
+    app.releaseId = release.id;
+    save();
+    displayRelease(release);
+    $('release-status').textContent = updating ? '已更新发布快照。' : '已发布本机快照。';
+  } catch {
+    $('release-status').textContent = '未能保存快照，请重试。';
+  } finally {
+    releaseBusy = false;
+    showReleaseButtons();
+  }
+});
+$('unpublish-snapshot').addEventListener('click', () => {
+  $('unpublish-confirmation').hidden = false;
+  $('keep-release').focus();
+});
+$('keep-release').addEventListener('click', () => {
+  $('unpublish-confirmation').hidden = true;
+  $('unpublish-snapshot').focus();
+});
+$('confirm-unpublish').addEventListener('click', async () => {
+  const app = state.current;
+  const release = shownRelease;
+  if (!release || !app || releaseBusy) return;
+  releaseBusy = true;
+  showReleaseButtons();
+  try {
+    await releaseStore(release.id,{id:release.id,project:release.project,cancelledAt:Date.now()});
+    if (state.current !== app) return;
+    app.releaseId = null;
+    save();
+    displayRelease(null);
+    $('release-status').textContent = '已取消发布，本机链接已失效。';
+  } catch {
+    $('release-status').textContent = '取消发布失败，当前链接仍可用。';
+  } finally {
+    releaseBusy = false;
+    showReleaseButtons();
+    $('publish-snapshot').focus();
+  }
+});
+async function startReleasedViewer() {
+  const fragment = location.hash.slice(1);
+  if (!fragment.startsWith('release=') && !fragment.startsWith('share=')) return false;
+  $('home').hidden = true;
+  $('work').hidden = true;
+  $('studio-actions').hidden = true;
+  $('storage-warning').hidden = true;
+  $('released').hidden = false;
+  try {
+    const id = fragment.startsWith('release=') ? fragment.slice('release='.length) : '';
+    const release = /^[\da-f-]{36}$/i.test(id) ? await releaseStore(id) : null;
+    if (!release?.html) {
+      $('release-missing').textContent = release?.cancelledAt
+        ? '应用已取消发布。'
+        : '没有可用的本机发布快照。';
+      $('release-missing').hidden = false;
+      return true;
+    }
+    $('released-preview').srcdoc = inlineProject(new Map([[entryFile,release.html]]));
+    $('released-preview').hidden = false;
+  } catch {
+    $('release-missing').hidden = false;
+  }
+  return true;
+}
+
+const crcTable = Uint32Array.from({length:256},(_,index) => {
+  let crc = index;
+  for (let step=0;step<8;step++) crc = (crc & 1) ? 0xedb88320 ^ (crc >>> 1) : crc >>> 1;
+  return crc >>> 0;
+});
+function fileCrc(bytes) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) crc = crcTable[(crc ^ byte) & 255] ^ (crc >>> 8);
+  return (crc ^ 0xffffffff) >>> 0;
+}
+function zipArchive(entries) {
+  const contents = [];
+  const directory = [];
+  let offset = 0;
+  let indexSize = 0;
+  for (const [path, bytes] of entries) {
+    const name = utf8.encode(path);
+    const checksum = fileCrc(bytes);
+    const header = new DataView(new ArrayBuffer(30));
+    header.setUint32(0,0x04034b50,true);
+    header.setUint16(4,20,true);
+    header.setUint16(6,0x800,true);
+    header.setUint16(12,0x21,true);
+    header.setUint32(14,checksum,true);
+    header.setUint32(18,bytes.length,true);
+    header.setUint32(22,bytes.length,true);
+    header.setUint16(26,name.length,true);
+    contents.push(header.buffer,name,bytes);
+    const index = new DataView(new ArrayBuffer(46));
+    index.setUint32(0,0x02014b50,true);
+    index.setUint16(4,20,true);
+    index.setUint16(6,20,true);
+    index.setUint16(8,0x800,true);
+    index.setUint16(14,0x21,true);
+    index.setUint32(16,checksum,true);
+    index.setUint32(20,bytes.length,true);
+    index.setUint32(24,bytes.length,true);
+    index.setUint16(28,name.length,true);
+    index.setUint32(42,offset,true);
+    directory.push(index.buffer,name);
+    indexSize += index.byteLength + name.length;
+    offset += header.byteLength + name.length + bytes.length;
+  }
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);
+  end.setUint16(8,entries.length,true);
+  end.setUint16(10,entries.length,true);
+  end.setUint32(12,indexSize,true);
+  end.setUint32(16,offset,true);
+  return new Blob([...contents,...directory,end.buffer],{type:'application/zip'});
+}
+$('export-project').addEventListener('click', async () => {
+  const project = projectKey();
+  const button = $('export-project');
+  if (!project) return;
+  const source = committedFiles();
+  source.set(entryFile, reembedRecords(source.get(entryFile), {...state.current,records:[]}));
+  button.disabled = true;
+  button.textContent = '正在导出…';
+  try {
+    const assets = await listAssets(project);
+    if (state.current && project !== projectKey()) return;
+    if (assets.reduce((size,asset) => size + asset.file.size,0) > 128 * 1024 * 1024) {
+      throw new Error('素材超过 128 MB，请在素材页分批下载。');
+    }
+    const entries = [...source].map(([name,text]) => [name,utf8.encode(text)]);
+    const used = new Set(source.keys());
+    for (const {file} of assets) {
+      const name = file.name.replace(/[\\/\x00-\x1f]/g,'_') || 'asset';
+      let path = 'assets/' + name;
+      for (let n=2; used.has(path); n++) path = 'assets/' + n + '-' + name;
+      used.add(path);
+      entries.push([path,new Uint8Array(await file.arrayBuffer())]);
+    }
+    if (entries.length > 65000) throw new Error('文件数超过本地 ZIP 容量。');
+    downloadFile(zipArchive(entries),'idea-studio-project.zip');
+  } catch (error) {
+    $('export-status').textContent = error?.message || '未能导出项目。';
+    $('export-status').hidden = false;
+  } finally {
+    button.textContent = '导出项目';
+    button.disabled = false;
+  }
+});
+
+if (state.pending?.type === 'edit') $('edit').value = state.pending.input;
+if (wasInterrupted) save();
+startReleasedViewer().then((isReleased) => {if (!isReleased) render();});
+</script>
+</body>
+</html>

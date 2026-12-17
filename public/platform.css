@@ -1,0 +1,51 @@
+.platform {
+  max-width: 1060px;
+  margin: auto;
+  padding: 24px 16px 48px;
+}
+.platform-header {
+  margin-bottom: 24px;
+}
+.platform-panel {
+  background: white;
+  border: 1px solid #e5e1dd;
+  border-radius: 16px;
+  padding: clamp(16px, 4vw, 28px);
+  margin-block: 16px;
+}
+.platform form {
+  display: grid;
+  gap: 12px;
+}
+.platform textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 12px;
+  border: 1px solid #726a65;
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
+}
+.platform button {
+  width: fit-content;
+  padding: 8px 16px;
+  border: 1px solid #4a3d33;
+  border-radius: 8px;
+  background: #33271f;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+.platform button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+.platform iframe {
+  width: 100%;
+  min-height: 460px;
+  border: 1px solid #e5e1dd;
+  border-radius: 8px;
+}
+.platform [hidden] {
+  display: none;
+}

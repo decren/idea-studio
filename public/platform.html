@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Idea Studio · 全栈工作台</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/platform.css">
+  <script type="module" src="/platform.js"></script>
+</head>
+<body>
+  <main class="platform">
+    <header class="platform-header">
+      <a href="/">Idea Studio</a>
+      <h1>全栈工作台</h1>
+    </header>
+    <section class="platform-panel" aria-label="新建任务">
+      <form id="new-task">
+        <label for="idea">你想做什么？</label>
+        <textarea id="idea" name="idea" maxlength="1000" required placeholder="描述用户需要完成的操作，以及要保存的数据。"></textarea>
+        <button type="submit">开始构建</button>
+      </form>
+      <p id="notice" role="status"></p>
+    </section>
+    <section class="platform-panel" id="task" aria-labelledby="task-title" hidden>
+      <h2 id="task-title">工作进度</h2>
+      <section id="preview" hidden>
+        <h3>应用预览</h3>
+        <div id="sandbox"></div>
+        <button id="publish" type="button" hidden>确认发布此版本</button>
+        <a id="publication" hidden>打开已发布应用</a>
+      </section>
+      <ol id="events"></ol>
+      <section id="spec" hidden>
+        <h3 id="spec-name"></h3>
+        <ul id="features"></ul>
+      </section>
+      <section id="verification" hidden>
+        <h3>验收证据</h3>
+        <ul id="evidence"></ul>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

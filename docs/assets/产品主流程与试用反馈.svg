@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 610" role="img" aria-labelledby="title desc">
+  <title id="title">Idea Studio 产品主流程与试用反馈</title>
+  <desc id="desc">描述想法，确认应用方案，生成并试用预览。符合预期时，创建者确认上线后，访客可通过公开链接使用应用。预览反馈和上线后的使用反馈进入同一修改流程。目标、范围或业务流程变化时修订方案并重新确认，仅有细节变化时按现有方案修改。生成新版后返回预览。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" viewBox="0 0 8 8">
+      <path d="M0 0 8 4 0 8Z" fill="#586681"/>
+    </marker>
+    <style>
+      text { font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #162a43; text-anchor: middle; font-size: 16px; }
+      .heading { font-size: 15px; font-weight: 700; fill: #405778; }
+      .action { fill: #fff; stroke: #94abd1; stroke-width: 1.5; }
+      .decision { fill: #fff4da; stroke: #aa8542; stroke-width: 1.5; }
+      .preview { fill: #e2ecff; stroke: #5d7fb8; }
+      .edge, .join { fill: none; stroke: #586681; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .edge { marker-end: url(#arrow); }
+      .label { font-size: 14px; fill: #3d506b; }
+    </style>
+  </defs>
+  <rect width="900" height="610" rx="16" fill="#f5f8fc"/>
+  <path d="M381 58V564" stroke="#d9e2ef" stroke-dasharray="4 6"/>
+  <text class="heading" x="186" y="41">从想法到发布</text>
+  <text class="heading" x="624" y="41">根据反馈改进</text>
+
+  <path class="edge" d="M186 103V121"/>
+  <path class="edge" d="M186 163V181"/>
+  <path class="edge" d="M186 223V247"/>
+  <path class="edge" d="M186 313V354"/>
+  <path class="edge" d="M186 396V420"/>
+  <path class="edge" d="M186 462V486"/>
+  <path class="edge" d="M286 280H530"/>
+  <path class="join" d="M290 507H359V280"/>
+  <path class="edge" d="M620 302V331"/>
+  <path class="edge" d="M524 365H493V436"/>
+  <path class="edge" d="M716 365H747V436"/>
+  <path class="join" d="M493 484V510H747V484"/>
+  <path class="edge" d="M620 510V530"/>
+  <path class="edge" d="M708 552H868V202H293"/>
+  <circle cx="359" cy="280" r="3.4" fill="#586681"/>
+
+  <rect class="action" x="82" y="61" width="208" height="42" rx="10"/>
+  <text x="186" y="88">描述想法</text>
+  <rect class="action" x="82" y="121" width="208" height="42" rx="10"/>
+  <text x="186" y="148">确认应用方案</text>
+  <rect class="action preview" x="82" y="181" width="208" height="42" rx="10"/>
+  <text x="186" y="208">生成并试用预览</text>
+  <path class="decision" d="M186 247 286 280 186 313 86 280Z"/>
+  <text x="186" y="286">符合预期？</text>
+  <text class="label" x="224" y="339">符合</text>
+  <text class="label" x="410" y="270">需要修改</text>
+
+  <rect class="action" x="82" y="354" width="208" height="42" rx="10"/>
+  <text x="186" y="381">确认上线</text>
+  <rect class="action" x="82" y="420" width="208" height="42" rx="10"/>
+  <text x="186" y="447">访客打开应用</text>
+  <rect class="action" x="82" y="486" width="208" height="42" rx="10"/>
+  <text x="186" y="513">收集使用反馈</text>
+
+  <rect class="action" x="530" y="258" width="180" height="44" rx="10"/>
+  <text x="620" y="286">根据反馈确定改动</text>
+  <path class="decision" d="M620 331 716 365 620 399 524 365Z"/>
+  <text x="620" y="371">方案要调整？</text>
+  <rect x="407" y="405" width="172" height="20" fill="#f5f8fc"/>
+  <rect x="680" y="405" width="134" height="20" fill="#f5f8fc"/>
+  <text class="label" x="493" y="421">目标、范围或流程有变化</text>
+  <text class="label" x="747" y="421">只改应用细节</text>
+  <rect class="action" x="390" y="436" width="206" height="48" rx="10"/>
+  <text x="493" y="466">修订方案并重新确认</text>
+  <rect class="action" x="644" y="436" width="206" height="48" rx="10"/>
+  <text x="747" y="466">按现有方案修改应用</text>
+  <rect class="action preview" x="532" y="530" width="176" height="44" rx="10"/>
+  <text x="620" y="558">生成新版</text>
+  <text class="label" x="620" y="191">重新试用</text>
+</svg>

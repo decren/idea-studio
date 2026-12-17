@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>本地真实模型验收</title>
+  <style>
+    body{font:16px system-ui;max-width:65rem;margin:3rem auto;padding:0 1rem;color:#201a35}
+    pre{white-space:pre-wrap;background:#f6f3fd;padding:1rem;border-radius:.5rem}
+    button{padding:.6rem;font:inherit}#stage iframe{position:fixed;inset:auto 0 0 auto;width:560px;height:360px;opacity:0;pointer-events:none}
+  </style>
+  <script src="/audit.js" type="module"></script>
+</head>
+<body>
+  <h1>本地真实模型验收</h1>
+  <p>三类生成场景与一类修改场景，各运行五次。每次使用真实模型和隔离浏览器预览。</p>
+  <button id="run">开始验收</button>
+  <pre id="results" aria-live="polite">等待开始</pre>
+  <div id="stage"></div>
+</body>
+</html>

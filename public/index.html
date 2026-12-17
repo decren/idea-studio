@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f8fc">
+  <title>Idea Studio — AI App Builder</title>
+  <link rel="stylesheet" href="./styles.css?v=dc9667669a">
+  <script src="./app.js?v=87cb721b28" type="module"></script>
+</head>
+<body>
+  <header class="header">
+    <a id="home-link" class="brand" href="/" aria-label="Idea Studio 首页"><span class="brand-mark" aria-hidden="true">✦</span>Idea Studio</a>
+    <span id="demo-badge" class="demo-badge" hidden>演示模式</span>
+    <button id="new-idea" class="secondary-button" type="button" hidden><span aria-hidden="true">＋</span> 新想法</button>
+  </header>
+  <main class="main">
+    <section id="landing" class="landing" aria-labelledby="main-title">
+      <div class="hero-icon" aria-hidden="true">✧<span>✦</span></div>
+      <h1 id="main-title">你想<span>做点什么</span>？</h1>
+      <p class="hero-description">说出你的想法，在浏览器里试用第一版。</p>
+      <div id="landing-input"></div>
+      <p id="privacy-note" class="privacy-note">数据保存在当前浏览器，请勿填写真实账号、密码等敏感信息。</p>
+      <div class="examples" aria-label="示例需求">
+        <button type="button" class="secondary-button" data-idea="做一个活动报名审核工具。录入报名人和人数，审核报名，汇总通过人数，并记住已录入的数据。">活动报名审核</button>
+        <button type="button" class="secondary-button" data-idea="做一个小店库存工作台。可以登记进货和出货，查看库存余额和低库存提醒。">小店库存工作台</button>
+        <button type="button" class="secondary-button" data-idea="做一个旅行行程规划器。可以按天安排地点、调整顺序并汇总时间和预算。">旅行行程规划</button>
+      </div>
+      <button id="resume" class="text-button" type="button" hidden>继续上次的想法 <span aria-hidden="true">→</span></button>
+      <section id="projects-panel" class="projects-panel" aria-labelledby="projects-title" hidden>
+        <h2 id="projects-title">我的项目</h2>
+        <ul id="projects" class="projects"></ul>
+      </section>
+    </section>
+
+    <section id="workspace" class="workspace" aria-label="想法工作台" hidden>
+      <aside class="side-panel">
+        <div class="side-scroll">
+        <h1 id="workspace-title">你的想法</h1>
+        <section id="plan-panel" class="saved-idea" hidden aria-labelledby="plan-title">
+          <h2 id="plan-title">准备实现</h2>
+          <ul id="plan-features"></ul>
+        </section>
+        <section class="saved-idea" id="saved-idea" hidden aria-label="当前预览对应的想法">
+          <h2>当前预览的想法</h2>
+          <p id="saved-text"></p>
+        </section>
+        <section class="saved-idea" id="versions-panel" hidden aria-labelledby="versions-title">
+          <h2 id="versions-title">可用版本</h2>
+          <div id="versions" class="versions"></div>
+        </section>
+        <section class="saved-idea" id="history-panel" hidden aria-labelledby="history-title">
+          <h2 id="history-title">调整记录</h2>
+          <ol id="history"></ol>
+        </section>
+        </div>
+        <div class="composer-dock">
+          <div id="workspace-input"></div>
+          <div class="composer-links">
+            <button id="edit-current" type="button" class="text-button" hidden>修改当前应用</button>
+            <button id="resume-build" type="button" class="text-button" hidden>继续未完成的新需求</button>
+          </div>
+        </div>
+      </aside>
+      <section class="preview" aria-labelledby="preview-title">
+        <div class="preview-bar">
+          <h2 id="preview-title">应用预览</h2>
+          <div class="preview-actions">
+            <span id="preview-tag" class="preview-tag" hidden>可试用</span>
+            <div class="width-toggle" role="group" aria-label="预览宽度">
+              <button type="button" data-width="desktop" aria-pressed="true">桌面</button>
+              <button type="button" data-width="phone" aria-pressed="false">手机</button>
+            </div>
+            <span id="artifact-hint" class="artifact-hint">生成成功后可查看源码</span>
+            <button id="open-artifact" class="secondary-button" type="button" aria-describedby="artifact-hint" disabled>生成产物</button>
+          </div>
+        </div>
+        <div id="progress" class="progress" hidden>
+          <ol id="steps" aria-label="智能体步骤"></ol>
+          <span id="elapsed"></span>
+        </div>
+        <div id="status" class="status preview-status" hidden>
+          <p id="status-text" role="status" aria-live="polite"></p>
+          <button id="retry" type="button" class="secondary-button" hidden>重试</button>
+        </div>
+        <div id="runtime-issue" class="status error preview-status" role="alert" hidden>
+          <p>应用刚才出现了错误，部分操作可能没有生效。</p>
+          <div class="issue-actions">
+            <button id="fix-issue" type="button" class="secondary-button">让智能体修复</button>
+            <button id="ignore-issue" type="button" class="secondary-button">忽略</button>
+          </div>
+        </div>
+        <div id="preview-stage" class="preview-stage">
+          <div id="preview-placeholder" class="preview-placeholder">
+            <span id="preview-icon" class="placeholder-icon" aria-hidden="true">✧</span>
+            <h3 id="placeholder-title">你的应用会出现在这里</h3>
+            <p id="placeholder-description">生成后，可以在这个区域直接试用。</p>
+            <section id="waiting-plan" class="waiting-plan" aria-labelledby="waiting-plan-name" hidden>
+              <h4 id="waiting-plan-name"></h4>
+              <ul id="waiting-plan-features"></ul>
+              <p class="waiting-plan-label">做好后可以试试</p>
+              <ul id="waiting-plan-checks" class="waiting-plan-checks"></ul>
+            </section>
+          </div>
+        </div>
+        <p id="storage-warning" class="status error" role="alert" hidden>浏览器存储空间不足，刷新后无法恢复本次更新。</p>
+        <p id="cloud-status" class="status" role="status" hidden></p>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="artifact-dialog" class="artifact-dialog" aria-labelledby="artifact-title">
+    <header class="artifact-header">
+      <div>
+        <h2 id="artifact-title">生成产物</h2>
+        <p><code>index.html</code> · <span id="artifact-version"></span></p>
+      </div>
+      <div class="issue-actions">
+        <button id="download-artifact" type="button" class="secondary-button">下载 HTML</button>
+        <form method="dialog"><button class="secondary-button">关闭</button></form>
+      </div>
+    </header>
+    <pre id="artifact-code" tabindex="0" aria-label="HTML 源码"></pre>
+  </dialog>
+
+  <template id="idea-form-template">
+    <form class="idea-form">
+      <label for="idea" class="sr-only">描述你想做的应用</label>
+      <textarea id="idea" name="idea" rows="3" maxlength="1000" placeholder="写下你的想法。它是给谁用的？能帮他们做什么？" required></textarea>
+      <div class="composer-bottom">
+        <span id="input-error" class="input-error" aria-live="polite"></span>
+        <button id="generate" class="primary-button" type="submit">生成应用 <span aria-hidden="true">→</span></button>
+      </div>
+    </form>
+  </template>
+</body>
+</html>
