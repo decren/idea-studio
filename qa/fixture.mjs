@@ -24,13 +24,43 @@ document.getElementById('add').onclick = () => {
 render();
 </script></body></html>`;
 
+// The same app as a React project, for requests that ask for one.
+const project = (caption) => `<file path="src/App.jsx">
+import { useState } from 'react';
+
+export default function App() {
+  const [records, setRecords] = useState(() => JSON.parse(localStorage.getItem('records') || '[]'));
+  const [text, setText] = useState('');
+  const add = () => {
+    if (!text.trim()) return;
+    const next = [...records, text.trim()];
+    localStorage.setItem('records', JSON.stringify(next));
+    setRecords(next);
+    setText('');
+  };
+  return (
+    <main>
+      <h1>${caption}</h1>
+      <label htmlFor="record">名称</label>
+      <input id="record" value={text} onChange={(event) => setText(event.target.value)} />
+      <button type="button" id="add" onClick={add}>保存</button>
+      <ul id="list">{records.map((item, index) => <li key={index}>{item}</li>)}</ul>
+    </main>
+  );
+}
+</file>
+<file path="src/index.css">
+body { font-family: sans-serif; }
+</file>`;
+
 let edits = 0;
 createAppServer({
   allowDemos: true,
   accessCode: process.env.ACCESS_CODE,
-  runModel: async (stage) => {
+  runModel: async (stage, messages) => {
     if (stage === 'plan') return plan;
-    if (stage === 'edit') return render(`活动记录 修改 ${++edits}`);
-    return render(stage === 'repair' ? '活动记录 修复成功' : '活动记录 初版');
+    const make = messages[0].content.includes('=== FILE: ') ? project : render;
+    if (stage === 'edit') return make(`活动记录 修改 ${++edits}`);
+    return make(stage === 'repair' ? '活动记录 修复成功' : '活动记录 初版');
   },
 }).listen(4320, '127.0.0.1', () => console.log('Browser workflow fixture · http://127.0.0.1:4320/'));

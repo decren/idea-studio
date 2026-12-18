@@ -18,6 +18,7 @@ function rewrite(name, pattern, replacement) {
 
 // app.js embeds preview.js's digest, so it must be stamped before its own digest is taken.
 rewrite('app.js', /from '\.\/preview\.js(?:\?v=[0-9a-f]+)?'/, `from './preview.js?v=${digest(read('preview.js'))}'`);
+rewrite('app.js', /from '\.\/react-project\.js(?:\?v=[0-9a-f]+)?'/, `from './react-project.js?v=${digest(read('react-project.js'))}'`);
 rewrite('index.html', /href="\.\/styles\.css(?:\?v=[0-9a-f]+)?"/, `href="./styles.css?v=${digest(read('styles.css'))}"`);
 rewrite('index.html', /src="\.\/app\.js(?:\?v=[0-9a-f]+)?"/, `src="./app.js?v=${digest(read('app.js'))}"`);
 console.log(`已更新 ${dir} 中的静态文件版本`);

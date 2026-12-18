@@ -1,4 +1,6 @@
 export const HTML_LIMIT = 200 * 1024;
+export const FILES_LIMIT = 200 * 1024;
+export const FILE_COUNT = 24;
 export const IDEA_LIMIT = 1_000;
 export const STAGES = ['plan', 'build', 'edit', 'repair'];
 
@@ -17,6 +19,33 @@ Controls must have visible labels and be keyboard accessible. In a multi-step fl
 in app state when changing views. Each final action must render its requested result in the page itself.
 If confirmation requires user-entered values, render them in the confirmation view; do not hide them
 with the previous step or rely on an alert. Honor any exact result text and IDs from the requirement.`;
+// React projects: the model writes src/ files only; the browser adds the Vite scaffold.
+const reactRules = `Return a React 18 app as source files. Wrap every file exactly as
+a line "=== FILE: src/... ===", then the full file content, then a line "=== END FILE ===".
+One block per file, nothing between blocks, no Markdown fences, no XML tags.
+Paths are under src/ and end in .jsx, .js, .css or .json. src/App.jsx must default-export the root component.
+The scaffold already exists: package.json, vite.config.js, index.html, and src/main.jsx, which imports
+./index.css and renders <App /> into #root. Do not output those files. Always provide src/index.css.
+Split the UI into small function components under src/components/ and put shared logic in src/hooks/ or
+src/utils/ when useful; 3 to 8 files is typical. Use hooks and React state, not DOM lookups or innerHTML.
+Import only react and relative files with their extension (for example ./components/List.jsx).
+No other packages, no network, no remote assets, no TypeScript. Use Chinese unless asked otherwise.
+Keep application records or progress in localStorage: read them in a useState initializer and save them
+in useEffect; use stable keys and tolerate empty or malformed data.
+Handle invalid input and give controls visible, accessible labels. Make the main action and its result visible.
+Avoid mock buttons, placeholder copy, fake data sources and unnecessary marketing sections.
+Make the first screen usable. Use a consistent visual hierarchy, body text contrast of 4.5:1,
+and layouts that fit 375px and 1280px without overlap. Show empty, invalid-input and success feedback.
+In a multi-step flow keep submitted values in state when changing views. Each final action must render its
+requested result in the page itself; do not rely on alert. Honor any exact result text from the requirement.`;
+const changeRules = `Output only files you add or change, each complete, in the same block format.
+To remove a file output a line "=== DELETE: src/... ===". Keep imports consistent with the files that remain.`;
+const reactStageRules = {
+  build: `Build the requested app. A plan, if present, is advisory. Implement the main behaviors completely.\n${reactRules}`,
+  edit: `Change the supplied project according to the requested edit. Preserve unrelated working features, design, and all existing localStorage keys and data shape.\n${reactRules}\n${changeRules}`,
+  repair: `Fix the supplied project using the reported error and the user’s requirements. Preserve existing features and storage keys where possible. If the project is unusable, rewrite the files it needs.\n${reactRules}\n${changeRules}`,
+};
+
 const planSchema = {
   type: 'object', additionalProperties: false, required: ['name', 'features', 'checks'],
   properties: {
@@ -64,28 +93,71 @@ export function extractHtml(output) {
     /<body[\s>]/i.test(html) && /<\/body\s*>/i.test(html) ? html : null;
 }
 
+const filePath = /^src\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+\.(?:jsx|js|css|json)$/;
+const validPath = (path) => typeof path === 'string' && path.length <= 120 && filePath.test(path) && !path.includes('..');
+const filesSize = (files) => files.reduce((total, file) => total + Buffer.byteLength(file.content), 0);
+
+function validFiles(files) {
+  return Array.isArray(files) && files.length <= FILE_COUNT &&
+    files.every((file) => validPath(file?.path) && typeof file.content === 'string') &&
+    new Set(files.map((file) => file.path)).size === files.length && filesSize(files) <= FILES_LIMIT;
+}
+
+// Reads "=== FILE: path ===" … "=== END FILE ===" blocks and "=== DELETE: path ===" lines (and the older
+// <file path>/<delete path/> tags); null when nothing usable or any block is unsafe.
+const fileBlocks = /^=== FILE: (\S+) ===[ \t]*\r?\n([\s\S]*?)^=== END FILE ===[ \t]*$|<file\s+path="([^"]*)"\s*>\r?\n?([\s\S]*?)<\/file>/gm;
+const deleteMarks = /^=== DELETE: (\S+) ===[ \t]*$|<delete\s+path="([^"]*)"\s*\/?>/gm;
+
+export function parseFiles(output) {
+  if (typeof output !== 'string') return null;
+  const files = [];
+  for (const match of output.matchAll(fileBlocks)) {
+    const path = match[1] ?? match[3];
+    const raw = match[2] ?? match[4];
+    if (!validPath(path)) return null;
+    const content = raw.replace(/^\s*```[a-z]*\r?\n/i, '').replace(/\r?\n?```\s*$/, raw.endsWith('\n') ? '\n' : '');
+    const index = files.findIndex((file) => file.path === path);
+    if (index >= 0) files.splice(index, 1);
+    files.push({ path, content });
+  }
+  const deleted = [...output.matchAll(deleteMarks)].map((match) => match[1] ?? match[2]);
+  if (deleted.some((path) => !validPath(path))) return null;
+  if ((!files.length && !deleted.length) || !validFiles(files)) return null;
+  return { files, deleted: [...new Set(deleted)].filter((path) => !files.some((file) => file.path === path)) };
+}
+
+const serializeFiles = (files) => files.map((file) =>
+  `=== FILE: ${file.path} ===\n${file.content}${file.content.endsWith('\n') ? '' : '\n'}=== END FILE ===`).join('\n');
+
 export function validateRequest(value) {
   if (!value || !STAGES.includes(value.stage) || typeof value.idea !== 'string') return null;
   const { stage, html, issue, originalIdea, plan, demo } = value;
+  const react = value.format === 'react';
+  const files = value.files;
+  if (react && files !== undefined && !validFiles(files)) return null;
+  if (react && stage === 'edit' && !files?.length) return null;
+  if (!react && files !== undefined) return null;
   const idea = value.idea.trim();
   if (!idea || idea.length > IDEA_LIMIT) return null;
   if (html !== undefined && (typeof html !== 'string' || Buffer.byteLength(html) > HTML_LIMIT)) return null;
-  if (stage === 'edit' && !extractHtml(html)) return null;
+  if (!react && stage === 'edit' && !extractHtml(html)) return null;
   if (stage === 'repair' && (typeof issue !== 'string' || !issue.trim() || issue.length > 800)) return null;
   if (originalIdea !== undefined && (typeof originalIdea !== 'string' || originalIdea.length > IDEA_LIMIT)) return null;
   const history = value.history || [];
   if (!Array.isArray(history) || history.length > 5 ||
     history.some((item) => typeof item !== 'string' || item.length > IDEA_LIMIT)) return null;
-  return { stage, idea, html, issue, originalIdea, history, plan: normalizePlan(plan), demo };
+  return { stage, idea, html: react ? undefined : html, files: react ? files : undefined, format: react ? 'react' : undefined,
+    issue, originalIdea, history, plan: normalizePlan(plan), demo };
 }
 
-export function modelMessages({ stage, idea, plan, html, issue, originalIdea, history }) {
+export function modelMessages({ stage, idea, plan, html, files, format, issue, originalIdea, history }) {
   const context = { idea, ...(plan && { plan }), ...(originalIdea && { originalIdea }), ...(issue && { issue }),
     ...(history?.length && { previousUserInstructions: history }) };
   const description = JSON.stringify(context);
   return [
-    { role: 'system', content: stageRules[stage] },
-    { role: 'user', content: html ? `${description}\nCurrent HTML:\n${html}` : description },
+    { role: 'system', content: format === 'react' && stage !== 'plan' ? reactStageRules[stage] : stageRules[stage] },
+    { role: 'user', content: files?.length ? `${description}\nCurrent project files:\n${serializeFiles(files)}`
+      : html ? `${description}\nCurrent HTML:\n${html}` : description },
   ];
 }
 

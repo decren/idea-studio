@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
-import { createModel, extractHtml, HTML_LIMIT, modelProfile, modelMessages, parsePlan, validateRequest } from './agent.mjs';
+import { createModel, extractHtml, HTML_LIMIT, modelProfile, modelMessages, parseFiles, parsePlan, validateRequest } from './agent.mjs';
 import { isIP } from 'node:net';
 import { createLimiter } from './limits.mjs';
 import { createModelAdmin, ModelSettingsError } from './model-admin.mjs';
@@ -17,6 +17,10 @@ const assets = {
   '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/preview.js': ['preview.js', 'text/javascript; charset=utf-8'],
+  '/react-project.js': ['react-project.js', 'text/javascript; charset=utf-8'],
+  '/vendor/react.production.min.js': ['vendor/react.production.min.js', 'text/javascript; charset=utf-8'],
+  '/vendor/react-dom.production.min.js': ['vendor/react-dom.production.min.js', 'text/javascript; charset=utf-8'],
+  '/vendor/babel.min.js': ['vendor/babel.min.js', 'text/javascript; charset=utf-8'],
 };
 
 const auditAssets = {
@@ -37,6 +41,7 @@ const platformAssets = {
 };
 
 const runtimeFixture = '<!doctype html><html><head><title>验证运行错误</title></head><body><button>试用</button><script>throw new Error("Preview test: missing handler");</script></body></html>';
+const runtimeFiles = [{ path: 'src/App.jsx', content: "import { useEffect } from 'react';\n\nexport default function App() {\n  useEffect(() => { throw new Error('Preview test: missing handler'); }, []);\n  return <button type=\"button\">试用</button>;\n}\n" }];
 const demoModes = ['timeout', 'invalid', 'runtime', 'repair'];
 const examplePlan = { name: '应用预览', features: ['运行应用并检查关键操作'], checks: ['确认预览能打开'] };
 
@@ -94,7 +99,9 @@ export function createStageHandler({
       if (stage === 'plan') return success({ plan: examplePlan });
       if (demo === 'timeout') return failure(504, 'timeout', '这次生成时间有点长，请重试。');
       if (demo === 'invalid') return failure(422, 'invalid_output', '这次没有生成完整的页面。');
-      if (demo === 'runtime' || (demo === 'repair' && stage !== 'repair')) return success({ html: runtimeFixture });
+      if (demo === 'runtime' || (demo === 'repair' && stage !== 'repair')) {
+        return success(payload.format === 'react' ? { files: runtimeFiles, deleted: [] } : { html: runtimeFixture });
+      }
     }
 
     const messages = modelMessages(payload);
@@ -128,6 +135,14 @@ export function createStageHandler({
       if (stage === 'plan') {
         const plan = parsePlan(output);
         return finish(plan ? success({ plan }) : failure(422, 'invalid_plan', '这次未能整理出规划。'));
+      }
+      if (payload.format === 'react') {
+        const result = parseFiles(output);
+        const complete = result && (stage !== 'build' || result.files.some((file) => file.path === 'src/App.jsx'));
+        if (complete) return finish(success(stage === 'build' ? { files: result.files } : result));
+        // Hand the complete files to the repair step so it only has to finish the project.
+        return finish(failure(422, 'invalid_output', '这次没有生成完整的工程，缺少 src/App.jsx 或文件不完整。',
+          result?.files.length ? { candidate: result.files } : {}));
       }
       const html = extractHtml(output);
       if (html) return finish(success({ html }));

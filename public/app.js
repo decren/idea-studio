@@ -1,4 +1,5 @@
 import { preparePreview, validData } from './preview.js?v=1801826497';
+import { compile, isReact, mergeFiles, projectFiles, slug, validFiles, zip } from './react-project.js?v=314acbce45';
 
 const storageKey = 'idea-workshop.projects.v2';
 // Atoms serves the page under /idea-studio/ and its backend under /api/v1.
@@ -35,7 +36,7 @@ byId('demo-badge').hidden = !demo;
 
 function cleanVersions(list) {
   return list.filter((item) => typeof item?.id === 'string' &&
-    typeof item.html === 'string' && typeof item.idea === 'string' && validData(item.data)).slice(0, 5);
+    (typeof item.html === 'string' || validFiles(item.files)) && typeof item.idea === 'string' && validData(item.data)).slice(0, 5);
 }
 
 const newProjectId = () => crypto.randomUUID();
@@ -591,9 +592,72 @@ function setArtifactAvailable(available) {
   byId('artifact-hint').hidden = available;
 }
 
+let artifactPath = 'src/App.jsx';
+
+function showArtifactFile(path) {
+  const files = projectFiles(activeVersion.files, activeVersion.title);
+  const file = files.find((item) => item.path === path) || files.find((item) => item.path === 'src/App.jsx') || files[0];
+  artifactPath = file.path;
+  byId('artifact-path').textContent = file.path;
+  byId('artifact-code').textContent = file.content;
+  for (const button of byId('artifact-tree').querySelectorAll('button')) {
+    button.setAttribute('aria-current', String(button.dataset.path === file.path));
+  }
+}
+
+function renderTree(files) {
+  const root = { folders: new Map(), files: [] };
+  for (const file of files) {
+    const parts = file.path.split('/');
+    let node = root;
+    for (const folder of parts.slice(0, -1)) {
+      if (!node.folders.has(folder)) node.folders.set(folder, { folders: new Map(), files: [] });
+      node = node.folders.get(folder);
+    }
+    node.files.push(file);
+  }
+  const list = (node) => {
+    const ul = document.createElement('ul');
+    for (const [name, child] of [...node.folders].sort(([a], [b]) => a.localeCompare(b))) {
+      const li = document.createElement('li');
+      const label = document.createElement('span');
+      label.className = 'tree-folder';
+      label.textContent = name;
+      li.append(label, list(child));
+      ul.append(li);
+    }
+    for (const file of node.files) {
+      const li = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'tree-file';
+      button.dataset.path = file.path;
+      button.textContent = file.path.split('/').pop();
+      button.addEventListener('click', () => showArtifactFile(file.path));
+      li.append(button);
+      ul.append(li);
+    }
+    return ul;
+  };
+  byId('artifact-tree').replaceChildren(list(root));
+}
+
 function renderArtifact() {
+  const react = isReact(activeVersion);
   byId('artifact-version').textContent = `版本 ${activeVersion.number}`;
-  byId('artifact-code').textContent = activeVersion.html;
+  const file = document.createElement('code');
+  file.textContent = 'index.html';
+  byId('artifact-kind').replaceChildren(...(react ? ['React + Vite 工程'] : ['单文件版本 · ', file]));
+  byId('artifact-tree').hidden = !react;
+  byId('artifact-path').hidden = !react;
+  byId('download-artifact').textContent = react ? '下载工程' : '下载 HTML';
+  byId('artifact-dialog').classList.toggle('project', react);
+  if (!react) {
+    byId('artifact-code').textContent = activeVersion.html;
+    return;
+  }
+  renderTree(projectFiles(activeVersion.files, activeVersion.title));
+  showArtifactFile(artifactPath);
 }
 
 openArtifact.addEventListener('click', () => {
@@ -780,7 +844,7 @@ async function switchVersion(version, { restoring = false } = {}) {
   setBusy(true);
   setStatus('正在打开预览…');
   try {
-    activate(await previewVersion(version.html, version.data), version);
+    activate(await previewVersion(await renderSource(sourceOf(version), version.title), version.data), version);
     if (!restoring && project.pending?.mode === 'build') {
       project.buildDraft = input.value.trim() || project.pending.idea;
       project.pending = null;
@@ -825,32 +889,50 @@ async function requestStage(stage, task, extra = {}) {
   return result;
 }
 
-async function validateCandidate(html, base) {
+// A version's source is either a React project (`files`) or a legacy single HTML document (`html`).
+const sourceOf = (version) => isReact(version) ? { files: version.files } : { html: version.html };
+const renderSource = (source, name) => source.files ? compile(source.files, name) : Promise.resolve(source.html);
+
+async function validateCandidate(source, base, name) {
   step('check', '正在检查能否运行');
   // Snapshot the newest data after the model finishes, so changes made during
   // generation are included in the edited version.
   const initial = base?.data || [];
   try {
-    return await previewVersion(html, initial);
+    return await previewVersion(await renderSource(source, name), initial);
   } catch (error) {
-    throw Object.assign(new Error(error.message), { code: 'runtime', candidate: html });
+    throw Object.assign(new Error(error.message), { code: 'runtime', candidate: source });
   }
 }
 
 async function getPreview(task, base, plan) {
-  const extra = base ? { html: base.html, originalIdea: base.idea, history: base.history || [] } : { plan };
+  // New ideas become React projects; edits keep the format of the version they start from.
+  const react = !base || isReact(base);
+  const name = plan?.name || base?.title;
+  const format = react ? { format: 'react' } : {};
+  const extra = base ? { ...sourceOf(base), ...format, originalIdea: base.idea, history: base.history || [] } : { plan, ...format };
+  // A backend that predates React projects answers with `html`; keep that as a single-file version.
+  const apply = (result, from, asReact = react) => asReact && !(typeof result.html === 'string' && !result.files)
+    ? { files: mergeFiles(from, result.files, result.deleted) } : { html: result.html };
   const stage = task.issue ? 'repair' : base ? 'edit' : 'build';
   step(stage, task.issue ? '正在修复应用' : base ? '正在应用你的修改' : '正在制作应用');
   try {
-    const { html } = await requestStage(stage, task, task.issue ? { ...extra, issue: task.issue } : extra);
-    return { html, preview: await validateCandidate(html, base) };
+    const source = apply(await requestStage(stage, task, task.issue ? { ...extra, issue: task.issue } : extra), base?.files);
+    return { source, preview: await validateCandidate(source, base, name) };
   } catch (error) {
     if (!['invalid_output', 'runtime'].includes(error.code)) throw error;
     step('repair', '发现问题，正在修复');
-    const { html } = await requestStage('repair', task, {
-      html: error.candidate || base?.html, issue: error.message, originalIdea: base?.idea, history: base?.history, plan,
-    });
-    return { html, preview: await validateCandidate(html, base) };
+    // A React build that stopped early comes back as the list of files it finished.
+    const tried = Array.isArray(error.candidate) ? { files: error.candidate }
+      : typeof error.candidate === 'object' ? error.candidate : null;
+    const asReact = tried ? Boolean(tried.files) : react;
+    const failed = asReact ? tried?.files || base?.files
+      : tried?.html || (typeof error.candidate === 'string' ? error.candidate : base?.html);
+    const source = apply(await requestStage('repair', task, {
+      ...(asReact ? { files: failed, format: 'react' } : { html: failed }),
+      issue: error.message, originalIdea: base?.idea, history: base?.history, plan,
+    }), failed, asReact);
+    return { source, preview: await validateCandidate(source, base, name) };
   }
 }
 
@@ -911,7 +993,7 @@ async function generate(task) {
       id: crypto.randomUUID(), number,
       idea: base?.idea || task.idea,
       title: plan?.name || (base ? task.idea.slice(0, 25) : undefined),
-      html: candidate.html, data: candidate.preview.data,
+      ...candidate.source, data: candidate.preview.data,
       history: base ? [...(base.history || []), task.idea].slice(-5) : [],
       activity,
     };
@@ -1012,9 +1094,12 @@ for (const button of document.querySelectorAll('[data-width]')) {
 }
 byId('download-artifact').addEventListener('click', () => {
   const name = (activeVersion.title || 'idea-studio').replace(/[\\/:*?"<>|\s]+/g, '-').slice(0, 60);
+  const react = isReact(activeVersion);
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([activeVersion.html], { type: 'text/html' }));
-  link.download = `${name}-v${activeVersion.number}.html`;
+  link.href = URL.createObjectURL(react
+    ? zip(projectFiles(activeVersion.files, activeVersion.title), `${slug(activeVersion.title)}-v${activeVersion.number}`)
+    : new Blob([activeVersion.html], { type: 'text/html' }));
+  link.download = `${name}-v${activeVersion.number}.${react ? 'zip' : 'html'}`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 2_000);
 });

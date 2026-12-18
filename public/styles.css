@@ -234,7 +234,23 @@ button:focus-visible, a:focus-visible, textarea:focus-visible {
 .artifact-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px; }
 .artifact-header h2 { margin: 0; font-size: 17px; }
 .artifact-header p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
-.artifact-dialog pre { max-height: 65dvh; margin: 0; padding: 16px; overflow: auto; border-top: 1px solid var(--line); background: #f7f5fb; font-size: 13px; line-height: 1.55; }
+.artifact-dialog.project { width: min(1080px, calc(100% - 24px)); }
+.artifact-body { display: flex; border-top: 1px solid var(--line); }
+.artifact-file { flex: 1; min-width: 0; }
+.artifact-path { margin: 0; padding: 8px 16px; font: 12px ui-monospace, monospace; color: var(--muted); border-bottom: 1px solid var(--line); }
+.artifact-tree { flex: 0 0 220px; max-height: 70dvh; overflow: auto; padding: 8px; border-right: 1px solid var(--line); font-size: 13px; }
+.artifact-tree ul { margin: 0; padding-left: 14px; list-style: none; }
+.artifact-tree > ul { padding-left: 0; }
+.tree-folder { display: block; padding: 4px 6px; color: var(--muted); }
+.tree-folder::before { content: "▸ "; }
+.tree-file { display: block; width: 100%; padding: 4px 6px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.tree-file:hover { background: #f1edf9; }
+.tree-file[aria-current="true"] { background: #e9e2f8; font-weight: 600; }
+@media (max-width: 640px) {
+  .artifact-body { flex-direction: column; }
+  .artifact-tree { flex-basis: auto; max-height: 30dvh; border-right: 0; border-bottom: 1px solid var(--line); }
+}
+.artifact-dialog pre { max-height: 65dvh; margin: 0; padding: 16px; overflow: auto; background: #f7f5fb; font-size: 13px; line-height: 1.55; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 770px) {

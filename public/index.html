@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f9f8fc">
   <title>Idea Studio — AI App Builder</title>
-  <link rel="stylesheet" href="./styles.css?v=a4dcd47b1e">
-  <script src="./app.js?v=de6cfd5484" type="module"></script>
+  <link rel="stylesheet" href="./styles.css?v=00b4294693">
+  <script src="./app.js?v=04ec9319d0" type="module"></script>
 </head>
 <body>
   <header class="header">
@@ -132,14 +132,20 @@
     <header class="artifact-header">
       <div>
         <h2 id="artifact-title">生成产物</h2>
-        <p><code>index.html</code> · <span id="artifact-version"></span></p>
+        <p><span id="artifact-kind">index.html</span> · <span id="artifact-version"></span></p>
       </div>
       <div class="issue-actions">
         <button id="download-artifact" type="button" class="secondary-button">下载 HTML</button>
         <form method="dialog"><button class="secondary-button">关闭</button></form>
       </div>
     </header>
-    <pre id="artifact-code" tabindex="0" aria-label="HTML 源码"></pre>
+    <div class="artifact-body">
+      <nav id="artifact-tree" class="artifact-tree" aria-label="文件目录" hidden></nav>
+      <div class="artifact-file">
+        <p id="artifact-path" class="artifact-path" hidden></p>
+        <pre id="artifact-code" tabindex="0" aria-label="源码"></pre>
+      </div>
+    </div>
   </dialog>
 
   <template id="idea-form-template">
