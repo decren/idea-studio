@@ -25,6 +25,6 @@
 - [x] 4.1 更新产品设计和原型：版本与项目的操作收进「…」菜单，删除改为确认框。
 - [x] 4.2 更新 `project_navigation_regression` 与 `project_list_regression`，实现前运行确认失败。
 - [x] 4.3 实现菜单和确认框，运行全部回归，检查 375 与 1280 宽度。
-- [ ] 4.4 Atoms 替换前端文件、发布并在公开地址复验。
+- [x] 4.4 Atoms 替换前端文件、发布并在公开地址复验。
 
 测试先行记录（菜单与确认框）：实现前 `project_navigation` 的 rename、delete-version 和 `project_list` 的 delete、cloud-restore 失败（找不到「更多操作」按钮）。首轮实现后菜单在页面滚动时会关闭，导致首页列表中的菜单项无法点击，改为滚动时菜单跟随按钮定位后通过；`project_list new` 的版本计数改为只数版本按钮。
