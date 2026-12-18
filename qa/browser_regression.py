@@ -56,6 +56,7 @@ try:
             ]
           }));
         }""", html)
+        page.evaluate("history.replaceState(null, '', '#/p/default')")  # refresh on the project page
         page.reload()
         field = page.get_by_role('textbox', name='描述你想做的应用')
         expect(page.get_by_role('button', name='提交修改')).to_be_enabled()

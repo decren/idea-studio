@@ -48,6 +48,7 @@ def seed(page, current, archive=None):
       localStorage.setItem(key, JSON.stringify(current));
       if (archive) localStorage.setItem(archiveKey, JSON.stringify({ projects: archive }));
     }""", {'key': KEY, 'archiveKey': ARCHIVE, 'current': current, 'archive': archive})
+    page.evaluate("id => history.replaceState(null, '', '#/p/' + id)", current.get('id', 'default'))  # refresh on the project page
     page.reload()
 
 
@@ -95,7 +96,7 @@ def new_case(page):
     seed(page, project('p1', 'Old app', 1000, count=2))
     expect(heading(page, 'Old app')).to_be_visible()
     build_new(page, 'New app')
-    expect(page.locator('#versions').get_by_role('button')).to_have_count(1)
+    expect(page.locator('#versions').get_by_role('button', name=re.compile('^版本'))).to_have_count(1)
     expect(page.get_by_role('button', name=re.compile('^版本 1 · New app'))).to_be_visible()
     home(page)
     expect(page.get_by_role('heading', name='我的项目')).to_be_visible()
@@ -137,19 +138,24 @@ def delete_case(page):
     seed(page, project('p2', 'Second app', 2000), [project('p1', 'Old app', 1000)])
     expect(heading(page, 'Second app')).to_be_visible()
     home(page)
-    page.get_by_role('button', name='删除 Old app', exact=True).click()
-    confirm = page.get_by_role('button', name='确认删除 Old app', exact=True)
-    expect(confirm).to_be_visible()
+    page.get_by_role('button', name='更多操作 Old app', exact=True).click()
+    page.get_by_role('menuitem', name='删除项目').click()
+    dialog = page.get_by_role('dialog', name='删除「Old app」？')
+    expect(dialog).to_contain_text('不可恢复')
+    dialog.get_by_role('button', name='取消').click()
+    expect(dialog).to_be_hidden()
     expect(entry(page, 'Old app')).to_be_visible()
-    confirm.click()
+    page.get_by_role('button', name='更多操作 Old app', exact=True).click()
+    page.get_by_role('menuitem', name='删除项目').click()
+    dialog.get_by_role('button', name='删除', exact=True).click()
     expect(entry(page, 'Old app')).to_have_count(0)
     expect(entry(page, 'Second app')).to_be_visible()
     page.reload()
-    expect(heading(page, 'Second app')).to_be_visible()
-    home(page)
+    expect(page.get_by_role('heading', name='你想做点什么？')).to_be_visible()
+    expect(entry(page, 'Second app')).to_be_visible()
     expect(entry(page, 'Old app')).to_have_count(0)
     assert stored(page, ARCHIVE)['projects'] == []
-    print('deleting needs a second click and the project stays gone after reload')
+    print('deleting asks in a dialog, cancel keeps the project, and it stays gone after reload')
 
 
 def limit_case(page):
@@ -218,15 +224,16 @@ def cloud_restore_case(page):
     cloud = Cloud([project('p1', 'Old app', 1000, count=2), project('p2', 'Second app', 2000)])
     attach(page, cloud)
     page.goto(URL)
-    expect(heading(page, 'Second app')).to_be_visible()
-    home(page)
+    # The home page lists the restored projects instead of opening one.
     expect(page.locator('#projects li')).to_have_count(2)
+    expect(page.locator('#projects li').first).to_contain_text('Second app')
     entry(page, 'Old app').click()
     expect(heading(page, 'Old app')).to_be_visible()
     expect(frame(page).locator('#count')).to_have_text('2')
     home(page)
-    page.get_by_role('button', name='删除 Second app', exact=True).click()
-    page.get_by_role('button', name='确认删除 Second app', exact=True).click()
+    page.get_by_role('button', name='更多操作 Second app', exact=True).click()
+    page.get_by_role('menuitem', name='删除项目').click()
+    page.get_by_role('dialog').get_by_role('button', name='删除', exact=True).click()
     expect(entry(page, 'Second app')).to_have_count(0)
     deadline = time.time() + 5
     while time.time() < deadline and 'p2' in cloud.projects:
@@ -243,6 +250,7 @@ def cloud_upload_case(page):
       localStorage.setItem(archiveKey, JSON.stringify({ projects: archive }));
     }""", {'key': KEY, 'archiveKey': ARCHIVE, 'current': project('p2', 'Second app', 2000),
            'archive': [project('p1', 'Old app', 1000)]})
+    page.evaluate("id => history.replaceState(null, '', '#/p/' + id)", 'p2')  # refresh on the project page
     attach(page, cloud)
     page.reload()
     expect(heading(page, 'Second app')).to_be_visible()

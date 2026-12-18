@@ -27,6 +27,7 @@ render();
 let edits = 0;
 createAppServer({
   allowDemos: true,
+  accessCode: process.env.ACCESS_CODE,
   runModel: async (stage) => {
     if (stage === 'plan') return plan;
     if (stage === 'edit') return render(`活动记录 修改 ${++edits}`);

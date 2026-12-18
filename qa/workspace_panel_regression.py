@@ -33,6 +33,7 @@ def seed_long_history(page):
     page.evaluate('({key, project}) => localStorage.setItem(key, JSON.stringify(project))', {'key': KEY, 'project': {
         'selected': 'a', 'pending': None, 'savedAt': 1,
         'versions': [{'id': 'a', 'number': 1, 'idea': 'Seed', 'html': HTML, 'data': [], 'activity': activity}]}})
+    page.evaluate("id => history.replaceState(null, '', '#/p/' + id)", 'default')  # refresh on the project page
     page.reload()
     expect(page.get_by_text('可试用', exact=True)).to_be_visible()
 

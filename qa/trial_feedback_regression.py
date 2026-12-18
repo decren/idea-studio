@@ -30,6 +30,7 @@ def seed(page, html=BROKEN):
     page.evaluate("""({key, html}) => localStorage.setItem(key, JSON.stringify({
       selected:'one', pending:null, versions:[{id:'one',number:1,idea:'Seed idea',title:'预算/工具',html,data:[]}]
     }))""", {'key': KEY, 'html': html})
+    page.evaluate("id => history.replaceState(null, '', '#/p/' + id)", 'default')  # refresh on the project page
     page.reload()
     expect(page.locator('#preview-tag')).to_have_text('可试用')
     return page.frame_locator('iframe:not(.staging)')

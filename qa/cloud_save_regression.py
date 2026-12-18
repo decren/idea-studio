@@ -77,6 +77,7 @@ def seed_local(page, project):
     page.goto(URL)
     page.evaluate('({key, project}) => localStorage.setItem(key, JSON.stringify(project))',
                   {'key': KEY, 'project': project})
+    page.evaluate("id => history.replaceState(null, '', '#/p/' + id)", project.get('id', 'default'))  # refresh on the project page
 
 
 def upload_case(page):
@@ -104,6 +105,8 @@ def restore_case(page):
                    'versions': [version('c', 'Cloud app', [['count', '3']])]})
     attach(page, cloud)
     page.goto(URL)
+    # The home page lists the restored project; opening it shows its data.
+    page.locator('#projects').get_by_role('button', name=re.compile('^Cloud app')).click()
     expect(heading(page, 'Cloud app')).to_be_visible()
     expect(page.frame_locator('iframe:not(.staging)').locator('#count')).to_have_text('3')
     stored = json.loads(page.evaluate('key => localStorage.getItem(key)', KEY))

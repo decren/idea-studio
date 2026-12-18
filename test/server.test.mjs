@@ -329,3 +329,36 @@ test('DeepSeek settings send max_tokens and disable thinking without a JSON sche
   assert.equal(calls[0].body.max_tokens, 350);
   assert.equal(calls[1].body.max_tokens, 16_000);
 });
+
+test('access code is checked before quota and the model, and is optional', async (t) => {
+  let calls = 0;
+  const charged = [];
+  const start = async (accessCode) => {
+    const server = createAppServer({
+      accessCode,
+      limit: async (visitor) => { charged.push(visitor); return { ok: true }; },
+      runModel: async () => { calls += 1; return JSON.stringify(plan); },
+    });
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    t.after(() => server.close());
+    const endpoint = `http://127.0.0.1:${server.address().port}/api/generate`;
+    return (headers = {}) => fetch(endpoint, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify({ stage: 'plan', idea: '待办清单' }),
+    });
+  };
+  const call = await start('fixture-code-7Q4K');
+  for (const headers of [{}, { 'X-Access-Code': 'wrong' }]) {
+    const response = await call(headers);
+    assert.equal(response.status, 401);
+    assert.equal((await response.json()).code, 'access_code');
+  }
+  assert.equal(calls, 0);
+  assert.equal(charged.length, 0);
+  const ok = await call({ 'X-Access-Code': 'fixture-code-7Q4K' });
+  assert.equal(ok.status, 200);
+  assert.equal(calls, 1);
+  const open = await start(undefined);
+  assert.equal((await open()).status, 200);
+});

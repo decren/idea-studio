@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
@@ -155,7 +155,15 @@ export function clientAddress(peer, headers, { header, peers = [] } = {}) {
   return normalizeIp(headers[header.toLowerCase()]) || socketIp;
 }
 
+// Compare digests so the check takes the same time whatever the guess.
+function accessAllowed(expected, given) {
+  if (!expected) return true;
+  const digest = (value) => createHash('sha256').update(String(value || '')).digest();
+  return timingSafeEqual(digest(expected), digest(given));
+}
+
 export function createAppServer(options = {}) {
+  const accessCode = 'accessCode' in options ? options.accessCode : process.env.ACCESS_CODE;
   const profile = modelProfile(options);
   const limiter = options.limit || createLimiter();
   const admin = createModelAdmin({ ...options.admin, baseline: options });
@@ -248,6 +256,11 @@ export function createAppServer(options = {}) {
     if (['cross-site', 'same-site'].includes(request.headers['sec-fetch-site']) ||
       request.headers['content-type']?.split(';')[0] !== 'application/json') {
       send(response, 403, { error: '请在 Idea Studio 中发起生成。' });
+      request.resume();
+      return;
+    }
+    if (!accessAllowed(accessCode, request.headers['x-access-code'])) {
+      send(response, 401, { error: '请输入体验码后继续。', code: 'access_code' });
       request.resume();
       return;
     }

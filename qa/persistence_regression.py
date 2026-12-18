@@ -31,6 +31,7 @@ def seed(page, selected='second'):
         {id:'first',number:1,idea:'First',html:html.replace('Current app', 'First app'),data:[]}
       ]
     }))""", {'key': KEY, 'html': HTML, 'selected': selected})
+    page.evaluate("id => history.replaceState(null, '', '#/p/' + id)", 'default')  # refresh on the project page
     page.reload()
     expect(page.get_by_text('可试用', exact=True)).to_be_visible()
 
@@ -122,7 +123,7 @@ def quota_case(page):
     reopened = context.new_page()
     page.close()
     page = reopened
-    page.goto(URL)
+    page.goto(URL + '/#/p/default')
     preview = page.frame_locator('iframe:not(.staging)')
     expect(preview.locator('#count')).to_have_text('1')
     page.evaluate("""key => {

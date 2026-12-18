@@ -5,20 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f9f8fc">
   <title>Idea Studio — AI App Builder</title>
-  <link rel="stylesheet" href="./styles.css?v=dc9667669a">
-  <script src="./app.js?v=87cb721b28" type="module"></script>
+  <link rel="stylesheet" href="./styles.css?v=a4dcd47b1e">
+  <script src="./app.js?v=de6cfd5484" type="module"></script>
 </head>
 <body>
   <header class="header">
     <a id="home-link" class="brand" href="/" aria-label="Idea Studio 首页"><span class="brand-mark" aria-hidden="true">✦</span>Idea Studio</a>
     <span id="demo-badge" class="demo-badge" hidden>演示模式</span>
+    <button id="my-projects" class="secondary-button" type="button" hidden>我的项目</button>
     <button id="new-idea" class="secondary-button" type="button" hidden><span aria-hidden="true">＋</span> 新想法</button>
   </header>
   <main class="main">
-    <section id="landing" class="landing" aria-labelledby="main-title">
+    <p id="loading" class="loading-note" role="status">正在读取项目…</p>
+    <section id="landing" class="landing" aria-labelledby="main-title" hidden>
       <div class="hero-icon" aria-hidden="true">✧<span>✦</span></div>
       <h1 id="main-title">你想<span>做点什么</span>？</h1>
       <p class="hero-description">说出你的想法，在浏览器里试用第一版。</p>
+      <p id="landing-notice" class="landing-notice" role="status" hidden></p>
       <div id="landing-input"></div>
       <p id="privacy-note" class="privacy-note">数据保存在当前浏览器，请勿填写真实账号、密码等敏感信息。</p>
       <div class="examples" aria-label="示例需求">
@@ -82,6 +85,11 @@
         <div id="status" class="status preview-status" hidden>
           <p id="status-text" role="status" aria-live="polite"></p>
           <button id="retry" type="button" class="secondary-button" hidden>重试</button>
+          <form id="access-form" class="access-form" hidden>
+            <label for="access-code">体验码</label>
+            <input id="access-code" type="text" autocomplete="off" spellcheck="false" maxlength="64" required>
+            <button type="submit" class="primary-button">确认并重试</button>
+          </form>
         </div>
         <div id="runtime-issue" class="status error preview-status" role="alert" hidden>
           <p>应用刚才出现了错误，部分操作可能没有生效。</p>
@@ -109,6 +117,17 @@
     </section>
   </main>
 
+  <div id="row-menu" class="row-menu" role="menu" hidden></div>
+  <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
+      <div class="confirm-actions">
+        <button id="confirm-cancel" class="secondary-button" value="cancel">取消</button>
+        <button class="danger-button" value="delete">删除</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="artifact-dialog" class="artifact-dialog" aria-labelledby="artifact-title">
     <header class="artifact-header">
       <div>

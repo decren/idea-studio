@@ -7,12 +7,14 @@ const projectsUrl = `${apiBase}/projects`;
 const archiveKey = 'idea-workshop.archive.v1';
 const projectLimit = 10;
 const legacyKey = 'idea-workshop.last-success.v1';
+const accessKey = 'idea-workshop.access-code';
 const byId = (id) => document.getElementById(id);
 const landing = byId('landing');
 const workspace = byId('workspace');
 const status = byId('status');
 const retry = byId('retry');
 const newIdea = byId('new-idea');
+const myProjects = byId('my-projects');
 const resume = byId('resume');
 const editCurrent = byId('edit-current');
 const resumeBuild = byId('resume-build');
@@ -38,6 +40,7 @@ function cleanVersions(list) {
 
 const newProjectId = () => crypto.randomUUID();
 const validProjectId = (id) => typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id);
+const cleanName = (value) => typeof value === 'string' ? value.trim().slice(0, 40) : '';
 
 // A project saved before the list existed keeps the id the cloud migration gives it.
 function readProject() {
@@ -45,7 +48,7 @@ function readProject() {
     const stored = JSON.parse(localStorage.getItem(storageKey));
     if (Array.isArray(stored?.versions)) {
       return { id: validProjectId(stored.id) ? stored.id : 'default',
-        versions: cleanVersions(stored.versions), selected: stored.selected, pending: stored.pending || null,
+        name: cleanName(stored.name), versions: cleanVersions(stored.versions), selected: stored.selected, pending: stored.pending || null,
         buildDraft: stored.buildDraft || '', buildActivity: stored.buildActivity || [],
         savedAt: Number(stored.savedAt) || 0 };
     }
@@ -60,7 +63,7 @@ function readProject() {
 function cleanProject(item) {
   if (!validProjectId(item?.id) || !Array.isArray(item.versions)) return null;
   const versions = cleanVersions(item.versions);
-  return versions.length ? { id: item.id, versions, selected: item.selected ?? null,
+  return versions.length ? { id: item.id, name: cleanName(item.name), versions, selected: item.selected ?? null,
     buildActivity: Array.isArray(item.buildActivity) ? item.buildActivity : [], savedAt: Number(item.savedAt) || 0 } : null;
 }
 
@@ -104,8 +107,8 @@ let uploadQueued = false;
 // Only finished versions and the selection go to the cloud; drafts and pending tasks stay in this browser.
 async function uploadProject(item = project) {
   if (!cloudEnabled || !item.versions.length) return;
-  const { id, versions, selected, savedAt } = item;
-  const body = JSON.stringify({ versions, selected: selected ?? null, savedAt });
+  const { id, name, versions, selected, savedAt } = item;
+  const body = JSON.stringify({ name: name || '', versions, selected: selected ?? null, savedAt });
   try {
     const response = await fetch(projectUrl(id), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body });
     showCloudStatus(response.ok);
@@ -148,7 +151,7 @@ async function readCloud(url) {
 
 function openFromArchive(item) {
   archive = archive.filter((other) => other.id !== item.id);
-  Object.assign(project, { id: item.id, versions: item.versions, selected: item.selected,
+  Object.assign(project, { id: item.id, name: item.name || '', versions: item.versions, selected: item.selected,
     buildActivity: item.buildActivity || [], savedAt: item.savedAt, pending: null, buildDraft: '' });
 }
 
@@ -161,7 +164,7 @@ async function syncFromCloud() {
     if (local && local.savedAt >= savedAt) continue;
     const remote = cleanProject({ ...(await readCloud(projectUrl(id)))?.project, id, buildActivity: local?.buildActivity });
     if (!remote) continue;
-    if (local === project) Object.assign(project, { versions: remote.versions, selected: remote.selected, savedAt: remote.savedAt });
+    if (local === project) Object.assign(project, { name: remote.name, versions: remote.versions, selected: remote.selected, savedAt: remote.savedAt });
     else archive = [...archive.filter((item) => item.id !== id), remote];
   }
   for (const item of [project, ...archive]) {
@@ -236,11 +239,11 @@ function writeArchive() {
   }
 }
 
-const archiveEntry = (item) => ({ id: item.id, versions: item.versions, selected: item.selected,
+const archiveEntry = (item) => ({ id: item.id, name: item.name || '', versions: item.versions, selected: item.selected,
   buildActivity: [], savedAt: item.savedAt });
 
 const timeFormat = new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
-const projectTitle = (item) => item.versions[0].title || item.versions[0].idea.slice(0, 20);
+const projectTitle = (item) => item.name || item.versions[0].title || item.versions[0].idea.slice(0, 20);
 
 function renderProjects() {
   const items = [...(project.versions.length ? [project] : []), ...archive].sort((a, b) => b.savedAt - a.savedAt);
@@ -264,50 +267,214 @@ function renderProjects() {
       open.append(current);
     }
     open.addEventListener('click', () => openProject(item.id));
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.className = 'project-delete';
-    remove.disabled = busy;
-    const reset = () => {
-      delete remove.dataset.confirm;
-      remove.textContent = '删除';
-      remove.setAttribute('aria-label', `删除 ${title}`);
-    };
-    reset();
-    remove.addEventListener('blur', reset);
-    remove.addEventListener('click', () => {
-      if (!remove.dataset.confirm) {
-        remove.dataset.confirm = 'yes';
-        remove.textContent = '确认删除';
-        remove.setAttribute('aria-label', `确认删除 ${title}`);
-        return;
-      }
-      deleteProject(item.id);
-    });
-    row.append(open, remove);
+    const more = moreButton(title, [
+      { label: '重命名', action: () => editName(row, item, title) },
+      { label: '删除项目', danger: true, async action() {
+        if (await confirmDelete(`删除「${title}」？`, '删除后不可恢复，项目的所有版本和数据都会删除。')) deleteProject(item.id);
+      } },
+    ]);
+    row.append(open, more);
     return row;
   }));
 }
 
-async function openProject(id) {
+function editName(row, item, title) {
   if (busy) return;
-  if (id === project.id) {
+  const field = document.createElement('input');
+  field.className = 'project-name-input';
+  field.value = title;
+  field.maxLength = 40;
+  field.setAttribute('aria-label', '项目名称');
+  const save = document.createElement('button');
+  save.type = 'button';
+  save.className = 'primary-button';
+  save.textContent = '保存';
+  const cancel = document.createElement('button');
+  cancel.type = 'button';
+  cancel.className = 'secondary-button';
+  cancel.textContent = '取消';
+  const commit = () => renameProject(item, field.value);
+  field.addEventListener('keydown', (event) => {
+    if (event.isComposing) return;
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      commit();
+    } else if (event.key === 'Escape') {
+      renderProjects();
+    }
+  });
+  save.addEventListener('click', commit);
+  cancel.addEventListener('click', () => renderProjects());
+  row.replaceChildren(field, save, cancel);
+  field.focus();
+  field.select();
+}
+
+// An empty name keeps the old one; a new name counts as an update and is uploaded.
+function renameProject(item, value) {
+  const name = cleanName(value);
+  if (name && name !== projectTitle(item)) {
+    item.name = name;
+    item.savedAt = Date.now();
+    if (item === project) {
+      writeProject();
+      scheduleUpload();
+    } else {
+      writeArchive();
+      uploadProject(item);
+    }
+  }
+  renderProjects();
+}
+
+async function openProject(id) {
+  if (busy) return false;
+  if (id !== project.id) {
+    const target = archive.find((item) => item.id === id);
+    if (!target) return false;
+    flushUpload();
+    if (project.versions.length) archive.push(archiveEntry(project));
+    openFromArchive(target);
+    writeArchive();
+    activePreview?.dispose();
+    activePreview = null;
+    activeVersion = null;
+    failedTask = null;
+  }
+  const selected = project.versions.find((version) => version.id === project.selected) || project.versions[0];
+  if (!selected || activeVersion) {
     restoreInstruction();
+    return true;
+  }
+  showWorkspace(project.pending?.mode || 'edit');
+  renderVersions();
+  await switchVersion(selected, { restoring: true });
+  return true;
+}
+
+// One shared "…" menu, placed next to the button that opened it.
+const rowMenu = byId('row-menu');
+let menuOwner = null;
+
+function closeMenu({ focus = false } = {}) {
+  if (!menuOwner) return;
+  rowMenu.hidden = true;
+  menuOwner.setAttribute('aria-expanded', 'false');
+  if (focus) menuOwner.focus();
+  menuOwner = null;
+}
+
+// Keep the menu under its button, inside the window, also while the page scrolls.
+function placeMenu() {
+  if (!menuOwner) return;
+  const box = menuOwner.getBoundingClientRect();
+  const width = rowMenu.offsetWidth;
+  const below = box.bottom + 4;
+  const top = below + rowMenu.offsetHeight > innerHeight - 8 ? box.top - rowMenu.offsetHeight - 4 : below;
+  rowMenu.style.top = `${Math.max(8, top)}px`;
+  rowMenu.style.left = `${Math.max(8, Math.min(box.right - width, innerWidth - width - 8))}px`;
+}
+
+function moreButton(label, items) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'more-button';
+  button.textContent = '…';
+  button.disabled = busy;
+  button.setAttribute('aria-label', `更多操作 ${label}`);
+  button.setAttribute('aria-haspopup', 'menu');
+  button.setAttribute('aria-expanded', 'false');
+  button.addEventListener('click', (event) => {
+    event.stopPropagation();
+    const reopen = menuOwner !== button;
+    closeMenu();
+    if (!reopen) return;
+    rowMenu.replaceChildren(...items.map((entry) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.setAttribute('role', 'menuitem');
+      item.textContent = entry.label;
+      item.disabled = Boolean(entry.disabled);
+      if (entry.danger) item.dataset.danger = '';
+      item.addEventListener('click', () => {
+        closeMenu();
+        entry.action();
+      });
+      return item;
+    }));
+    rowMenu.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    menuOwner = button;
+    placeMenu();
+    rowMenu.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
+  });
+  return button;
+}
+
+document.addEventListener('click', (event) => {
+  if (menuOwner && !rowMenu.contains(event.target)) closeMenu();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && menuOwner) closeMenu({ focus: true });
+});
+addEventListener('resize', () => closeMenu());
+document.addEventListener('scroll', placeMenu, true);
+
+// Resolves true only when the person clicks 删除; Esc, 取消 and the backdrop cancel.
+function confirmDelete(title, text) {
+  const dialog = byId('confirm-dialog');
+  byId('confirm-title').textContent = title;
+  byId('confirm-text').textContent = text;
+  dialog.returnValue = '';
+  dialog.showModal();
+  byId('confirm-cancel').focus();
+  return new Promise((resolve) => {
+    dialog.addEventListener('close', () => resolve(dialog.returnValue === 'delete'), { once: true });
+  });
+}
+byId('confirm-dialog').addEventListener('click', (event) => {
+  if (event.target === event.currentTarget) event.currentTarget.close();
+});
+
+// The address tells which page to show: `#/p/<id>` is a project, no hash is the home page.
+const routeId = () => location.hash.match(/^#\/p\/([A-Za-z0-9_-]{1,64})$/)?.[1];
+
+function setRoute(id) {
+  if ((routeId() || null) === (id || null)) return;
+  const url = id ? `#/p/${id}` : location.pathname + location.search;
+  // Moving between projects replaces the entry, so Back always returns home.
+  history[id && routeId() ? 'replaceState' : 'pushState'](null, '', url);
+}
+
+async function openRoute() {
+  const id = routeId();
+  byId('landing-notice').hidden = true;
+  if (busy) {
+    setRoute(project.id);
     return;
   }
-  const target = archive.find((item) => item.id === id);
-  if (!target) return;
-  flushUpload();
-  if (project.versions.length) archive.push(archiveEntry(project));
-  openFromArchive(target);
-  writeArchive();
-  activePreview?.dispose();
-  activePreview = null;
-  activeVersion = null;
-  failedTask = null;
-  const selected = project.versions.find((version) => version.id === project.selected) || project.versions[0];
-  showWorkspace('edit');
-  await switchVersion(selected, { restoring: true });
+  if (!id) {
+    showLanding();
+    return;
+  }
+  const current = id === project.id && (project.versions.length || project.pending);
+  if (current && !project.versions.length && !project.pending.failed) {
+    // A build stopped by a refresh does not continue; its idea waits on the home page.
+    showLanding();
+    input.value = project.pending.idea;
+    history.replaceState(null, '', location.pathname + location.search);
+    return;
+  }
+  if (current || archive.some((item) => item.id === id)) {
+    if (current && !project.versions.length) restoreInstruction({ restoring: true });
+    else await openProject(id);
+    return;
+  }
+  history.replaceState(null, '', location.pathname + location.search);
+  showLanding();
+  const notice = byId('landing-notice');
+  notice.textContent = '这个项目不存在或已删除。';
+  notice.hidden = false;
 }
 
 function deleteProject(id) {
@@ -319,7 +486,7 @@ function deleteProject(id) {
     failedTask = null;
     clearTimeout(cloudTimer);
     uploadQueued = false;
-    Object.assign(project, { id: newProjectId(), versions: [], selected: null, pending: null,
+    Object.assign(project, { id: newProjectId(), name: '', versions: [], selected: null, pending: null,
       buildDraft: '', buildActivity: [], savedAt: 0 });
     setArtifactAvailable(false);
     byId('versions-panel').hidden = true;
@@ -338,6 +505,9 @@ function showWorkspace(mode) {
   landing.hidden = true;
   workspace.hidden = false;
   newIdea.hidden = false;
+  myProjects.hidden = false;
+  byId('landing-notice').hidden = true;
+  setRoute(project.id);
   byId('workspace-title').textContent = editing ? '继续完善' : '你的想法';
   input.placeholder = editing ? '想怎么修改现在的应用？' : '写下你的想法。它是给谁用的？能帮他们做什么？';
   submit.firstChild.textContent = editing ? '提交修改 ' : '生成应用 ';
@@ -351,7 +521,9 @@ function showLanding() {
   workspace.hidden = true;
   landing.hidden = false;
   newIdea.hidden = true;
-  resume.hidden = !activeVersion;
+  myProjects.hidden = true;
+  setRoute(null);
+  resume.hidden = !(project.versions.length || project.pending?.failed);
   input.placeholder = '写下你的想法。它是给谁用的？能帮他们做什么？';
   submit.firstChild.textContent = '生成应用 ';
   byId('landing-input').append(form);
@@ -362,6 +534,7 @@ function setBusy(value) {
   busy = value;
   submit.disabled = value;
   newIdea.disabled = value;
+  myProjects.disabled = value;
   editCurrent.disabled = value;
   resumeBuild.disabled = value;
   byId('fix-issue').disabled = value;
@@ -370,11 +543,13 @@ function setBusy(value) {
   for (const button of byId('versions').querySelectorAll('button')) button.disabled = value;
 }
 
-function setStatus(message = '', { error = false, allowRetry = false } = {}) {
+function setStatus(message = '', { error = false, allowRetry = false, askCode = false } = {}) {
   status.hidden = !message;
   status.classList.toggle('error', error);
   byId('status-text').textContent = message;
   retry.hidden = !allowRetry;
+  byId('access-form').hidden = !askCode;
+  if (askCode) byId('access-code').focus();
 }
 
 function fillList(id, texts) {
@@ -483,6 +658,8 @@ function renderVersions() {
   byId('versions-panel').hidden = !project.versions.length;
   panel.replaceChildren();
   for (const version of project.versions) {
+    const row = document.createElement('div');
+    row.className = 'version-row';
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'secondary-button';
@@ -490,8 +667,25 @@ function renderVersions() {
     button.setAttribute('aria-current', String(version === activeVersion));
     button.disabled = busy;
     button.addEventListener('click', () => switchVersion(version));
-    panel.append(button);
+    row.append(button);
+    // The version on screen and the last version cannot be deleted.
+    const reason = version === activeVersion || version.id === project.selected ? '当前版本'
+      : project.versions.length < 2 ? '至少保留一个版本' : '';
+    row.append(moreButton(`版本 ${version.number}`, [{
+      label: reason ? `删除版本（${reason}）` : '删除版本', disabled: Boolean(reason), danger: true,
+      async action() {
+        if (await confirmDelete(`删除版本 ${version.number}？`, '删除后不可恢复，这个版本和它的数据都会删除。')) deleteVersion(version);
+      },
+    }]));
+    panel.append(row);
   }
+}
+
+function deleteVersion(version) {
+  if (busy || version === activeVersion || version.id === project.selected || project.versions.length < 2) return;
+  project.versions = project.versions.filter((item) => item !== version);
+  saveProject();
+  renderVersions();
 }
 
 function previewVersion(html, initial) {
@@ -602,12 +796,20 @@ async function switchVersion(version, { restoring = false } = {}) {
   }
 }
 
+function accessCode() {
+  try {
+    return localStorage.getItem(accessKey) || '';
+  } catch {
+    return '';
+  }
+}
+
 async function requestStage(stage, task, extra = {}) {
   let response;
   try {
     response = await fetch(`${apiBase}/generate`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(accessCode() && { 'X-Access-Code': accessCode() }) },
       body: JSON.stringify({ stage, idea: task.idea, ...(demo && { demo }), ...extra }),
     });
   } catch {
@@ -701,7 +903,7 @@ async function generate(task) {
       archive.push(archiveEntry(project));
       trimArchive();
       writeArchive();
-      Object.assign(project, { id: newProjectId(), versions: [], selected: null });
+      Object.assign(project, { id: newProjectId(), name: '', versions: [], selected: null });
     }
     const number = (project.versions[0]?.number || 0) + 1;
     const activity = recordOutcome(task, base, '已应用');
@@ -729,7 +931,14 @@ async function generate(task) {
     candidate?.preview.dispose();
     failedTask = task;
     project.pending = { ...task, failed: true };
-    recordOutcome(task, base, '未完成');
+    const needsCode = error.code === 'access_code';
+    if (needsCode) {
+      const tried = accessCode();
+      localStorage.removeItem(accessKey);
+      error.message = tried ? '体验码不正确，请重新输入。' : '请输入体验码后继续。';
+    } else {
+      recordOutcome(task, base, '未完成');
+    }
     saveProject();
     renderHistory();
     if (activePreview) {
@@ -742,8 +951,10 @@ async function generate(task) {
     const message = ['invalid_output', 'runtime'].includes(error.code)
       ? '这次没有生成可用的页面，请重试。'
       : error.message || '这次没有生成成功，请重试。';
-    setStatus(activeVersion ? `${message} 上一次的版本仍可试用。` : message, { error: true, allowRetry: true });
-    if (!activeVersion) setPlaceholder('这次没有生成成功', '你可以重试，也可以调整想法再生成。');
+    setStatus(activeVersion && !needsCode ? `${message} 上一次的版本仍可试用。` : message,
+      { error: true, allowRetry: !needsCode, askCode: needsCode });
+    if (needsCode && !activeVersion) setPlaceholder('需要体验码', '输入体验码后会继续生成这个想法。');
+    else if (!activeVersion) setPlaceholder('这次没有生成成功', '你可以重试，也可以调整想法再生成。');
   } finally {
     stopProgress();
     if (!byId('waiting-plan').hidden) {
@@ -775,6 +986,14 @@ for (const example of document.querySelectorAll('[data-idea]')) {
     input.focus();
   });
 }
+byId('access-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const code = byId('access-code').value.trim();
+  if (!code || !failedTask) return;
+  localStorage.setItem(accessKey, code);
+  input.value = failedTask.idea;
+  generate(failedTask);
+});
 retry.addEventListener('click', () => {
   if (!failedTask) return;
   input.value = failedTask.idea;
@@ -827,24 +1046,21 @@ newIdea.addEventListener('click', () => {
   inputError.textContent = '';
   input.focus();
 });
+myProjects.addEventListener('click', () => {
+  if (!busy) showLanding();
+});
 byId('home-link').addEventListener('click', (event) => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   if (!busy) showLanding();
 });
 resume.addEventListener('click', () => {
-  restoreInstruction();
+  openProject(project.id);
 });
+window.addEventListener('popstate', () => openRoute());
 
 await syncFromCloud();
 if (cloudEnabled) byId('privacy-note').textContent = '生成的应用和数据会保存到云端，请勿填写真实账号、密码等敏感信息。';
-const selected = project.versions.find((version) => version.id === project.selected) || project.versions[0];
-if (selected) {
-  showWorkspace(project.pending?.mode || 'edit');
-  renderVersions();
-  switchVersion(selected, { restoring: true });
-} else if (project.pending) {
-  if (project.pending.failed) restoreInstruction({ restoring: true });
-  else input.value = project.pending.idea;
-}
+byId('loading').hidden = true;
+await openRoute();
 renderProjects();

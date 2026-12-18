@@ -2,7 +2,7 @@
 
 用一句话描述想法，智能体规划、生成并检查一个网页应用，直接在浏览器里试用和继续修改。面向没有编程经验的人。
 
-- **在线体验：** <https://1pftixs.pub.atoms.world/idea-studio/index.html>（部署在 Atoms，无需登录）
+- **在线体验：** <https://1pftixs.pub.atoms.world/idea-studio/index.html>（部署在 Atoms，无需登录；生成需要体验码，由作者私下提供）
 - **源码：** 本仓库
 - **项目说明：** [实现思路、取舍、完成程度和后续计划](docs/00-提交说明.md)
 
