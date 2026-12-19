@@ -19,8 +19,9 @@ const myProjects = byId('my-projects');
 const resume = byId('resume');
 const editCurrent = byId('edit-current');
 const resumeBuild = byId('resume-build');
-const openArtifact = byId('open-artifact');
-const artifactDialog = byId('artifact-dialog');
+const tabPreview = byId('preview-title');
+const tabArtifact = byId('tab-artifact');
+let activeView = 'preview';
 const runtimeIssue = byId('runtime-issue');
 const fixInstruction = '修复试用时出现的错误';
 const stepNames = { plan: '梳理需求', build: '制作应用', edit: '修改应用', repair: '修复问题', check: '检查运行' };
@@ -330,6 +331,7 @@ function renameProject(item, value) {
 
 async function openProject(id) {
   if (busy) return false;
+  setView('preview');
   if (id !== project.id) {
     const target = archive.find((item) => item.id === id);
     if (!target) return false;
@@ -586,13 +588,29 @@ function setPreviewBadge(label, kind = '') {
   badge.dataset.kind = kind;
 }
 
-// The source entry stays in place; it is only disabled while there is no version to show.
+// The artifact tab stays in place; it is only disabled while there is no version to show.
 function setArtifactAvailable(available) {
-  openArtifact.disabled = !available;
+  tabArtifact.disabled = !available;
   byId('artifact-hint').hidden = available;
+  if (!available && activeView === 'artifact') setView('preview');
+}
+
+// Preview and artifacts are peer tabs of the right-hand pane; the preview frame stays loaded while hidden.
+function setView(view) {
+  if (view === 'artifact' && (!activeVersion || tabArtifact.disabled)) return;
+  activeView = view;
+  const preview = view === 'preview';
+  tabPreview.setAttribute('aria-selected', String(preview));
+  tabArtifact.setAttribute('aria-selected', String(!preview));
+  byId('panel-preview').hidden = !preview;
+  byId('panel-artifact').hidden = preview;
+  byId('preview-actions').hidden = !preview;
+  byId('artifact-actions').hidden = preview;
+  if (!preview) renderArtifact();
 }
 
 let artifactPath = 'src/App.jsx';
+const collapsedFolders = new Set();
 
 function showArtifactFile(path) {
   const files = projectFiles(activeVersion.files, activeVersion.title);
@@ -616,14 +634,28 @@ function renderTree(files) {
     }
     node.files.push(file);
   }
-  const list = (node) => {
+  const list = (node, prefix = '') => {
     const ul = document.createElement('ul');
     for (const [name, child] of [...node.folders].sort(([a], [b]) => a.localeCompare(b))) {
       const li = document.createElement('li');
-      const label = document.createElement('span');
-      label.className = 'tree-folder';
-      label.textContent = name;
-      li.append(label, list(child));
+      const path = prefix ? `${prefix}/${name}` : name;
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'tree-folder';
+      toggle.textContent = name;
+      toggle.setAttribute('aria-label', name);
+      toggle.dataset.folder = path;
+      const group = list(child, path);
+      const open = !collapsedFolders.has(path);
+      toggle.setAttribute('aria-expanded', String(open));
+      group.hidden = !open;
+      toggle.addEventListener('click', () => {
+        const expanded = toggle.getAttribute('aria-expanded') !== 'true';
+        toggle.setAttribute('aria-expanded', String(expanded));
+        group.hidden = !expanded;
+        if (expanded) collapsedFolders.delete(path); else collapsedFolders.add(path);
+      });
+      li.append(toggle, group);
       ul.append(li);
     }
     for (const file of node.files) {
@@ -651,7 +683,6 @@ function renderArtifact() {
   byId('artifact-tree').hidden = !react;
   byId('artifact-path').hidden = !react;
   byId('download-artifact').textContent = react ? '下载工程' : '下载 HTML';
-  byId('artifact-dialog').classList.toggle('project', react);
   if (!react) {
     byId('artifact-code').textContent = activeVersion.html;
     return;
@@ -660,10 +691,15 @@ function renderArtifact() {
   showArtifactFile(artifactPath);
 }
 
-openArtifact.addEventListener('click', () => {
-  if (!activeVersion) return;
-  renderArtifact();
-  artifactDialog.showModal();
+tabPreview.addEventListener('click', () => setView('preview'));
+tabArtifact.addEventListener('click', () => setView('artifact'));
+document.querySelector('.view-tabs').addEventListener('keydown', (event) => {
+  if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+  const next = activeView === 'preview' ? 'artifact' : 'preview';
+  if (next === 'artifact' && tabArtifact.disabled) return;
+  event.preventDefault();
+  setView(next);
+  (next === 'preview' ? tabPreview : tabArtifact).focus();
 });
 
 function renderProgress() {
@@ -778,7 +814,7 @@ function activate(preview, version) {
   hideIssue();
   preview.activate();
   setArtifactAvailable(true);
-  if (artifactDialog.open) renderArtifact();
+  if (activeView === 'artifact') renderArtifact();
   byId('preview-placeholder').hidden = true;
   setPreviewBadge('可试用');
   byId('saved-idea').hidden = false;
@@ -954,6 +990,7 @@ async function generate(task) {
   project.pending = { ...task, failed: false };
   saveProject();
   showWorkspace(task.mode);
+  setView('preview');
   renderHistory();
   showPlan(null);
   setBusy(true);
@@ -1005,6 +1042,7 @@ async function generate(task) {
     }
     activate(candidate.preview, version);
     showWorkspace('edit');
+    setView('preview');
     renderHistory();
     input.value = '';
     saveProject();

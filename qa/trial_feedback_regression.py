@@ -170,7 +170,7 @@ def width_case(page):
 
 def download_case(page):
     seed(page)
-    page.get_by_role('button', name='生成产物', exact=True).click()
+    page.get_by_role('tab', name='生成产物', exact=True).click()
     with page.expect_download(timeout=3000) as info:
         page.get_by_role('button', name='下载 HTML', exact=True).click()
     assert Path(info.value.path()).read_text(encoding='utf-8') == BROKEN

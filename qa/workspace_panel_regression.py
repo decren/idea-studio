@@ -84,7 +84,7 @@ def failure_case(page):
     page.get_by_role('button', name='生成应用').click()
     retry = page.get_by_role('button', name='重试', exact=True)
     expect(retry).to_be_visible()
-    artifact = page.get_by_role('button', name='生成产物', exact=True)
+    artifact = page.get_by_role('tab', name='生成产物', exact=True)
     expect(artifact).to_be_visible()
     expect(artifact).to_be_disabled()
     expect(page.get_by_text(HINT, exact=True)).to_be_visible()
@@ -98,19 +98,19 @@ def failure_case(page):
     page.reload()
     expect(page.locator('#history li')).to_have_count(1)
     expect(page.locator('#history li').first).to_have_text('Plan a trip · 未完成 · 已尝试 3 次')
-    expect(page.get_by_role('button', name='生成产物', exact=True)).to_be_disabled()
+    expect(page.get_by_role('tab', name='生成产物', exact=True)).to_be_disabled()
     assert calls.count('build') == 3, calls
 
     page.unroute('**/api/generate')
     page.route('**/api/generate', lambda route: route.fulfill(status=200, json={'html': HTML}))
     page.get_by_role('button', name='重试', exact=True).click()
-    artifact = page.get_by_role('button', name='生成产物', exact=True)
+    artifact = page.get_by_role('tab', name='生成产物', exact=True)
     expect(artifact).to_be_enabled()
     expect(page.get_by_text(HINT, exact=True)).to_be_hidden()
     expect(page.locator('#history li')).to_have_count(2)
     expect(page.locator('#history li').last).to_have_text('Plan a trip · 已应用')
     artifact.click()
-    expect(page.get_by_role('dialog', name='生成产物')).to_be_visible()
+    expect(page.get_by_role('tabpanel', name='生成产物')).to_be_visible()
     print('artifact entry stays visible and disabled until a version exists; repeated failures merge into one row')
 
 

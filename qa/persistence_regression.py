@@ -191,7 +191,7 @@ def new_preview_case(page):
     expect(page.frame_locator('iframe:not(.staging)').get_by_role('heading', name='Current app')).to_be_hidden(timeout=3000)
     expect(page.locator('#preview-tag')).to_have_text('生成中')
     expect(page.locator('#saved-idea')).to_be_hidden()
-    expect(page.get_by_role('button', name='生成产物', exact=True)).to_be_disabled()
+    expect(page.get_by_role('tab', name='生成产物', exact=True)).to_be_disabled()
     status_bottom = page.locator('#status').evaluate('(el) => el.getBoundingClientRect().bottom')
     stage_top = page.locator('#preview-stage').evaluate('(el) => el.getBoundingClientRect().top')
     assert status_bottom <= stage_top
@@ -216,24 +216,28 @@ def new_preview_case(page):
 
 def artifact_case(page):
     seed(page)
-    open_artifact = page.get_by_role('button', name='生成产物', exact=True)
-    dialog = page.get_by_role('dialog', name='生成产物')
+    open_artifact = page.get_by_role('tab', name='生成产物', exact=True)
+    preview_tab = page.get_by_role('tab', name='应用预览', exact=True)
+    panel = page.get_by_role('tabpanel', name='生成产物')
     for width in (375, 1280):
         page.set_viewport_size({'width': width, 'height': 800})
-        expect(dialog).to_be_hidden()
+        expect(panel).to_be_hidden()
         open_artifact.click()
-        expect(dialog).to_be_visible()
-        expect(dialog.get_by_text('index.html', exact=True)).to_be_visible()
-        expect(dialog.locator('pre')).to_have_text(HTML)
-        expect(dialog.locator('script')).to_have_count(0)
+        expect(panel).to_be_visible()
+        expect(preview_tab).to_have_attribute('aria-selected', 'false')
+        expect(page.get_by_role('dialog', name='生成产物')).to_have_count(0)
+        expect(panel.get_by_text('index.html', exact=True)).to_be_visible()
+        expect(panel.locator('pre')).to_have_text(HTML)
+        expect(panel.locator('script')).to_have_count(0)
         assert page.evaluate('document.documentElement.scrollWidth') == width
-        dialog.get_by_role('button', name='关闭', exact=True).click()
-        expect(dialog).to_be_hidden()
+        preview_tab.click()
+        expect(panel).to_be_hidden()
     page.get_by_role('button', name='版本 1 · First').click()
     expect(page.frame_locator('iframe:not(.staging)').get_by_role('heading', name='First app')).to_be_visible()
     open_artifact.click()
-    expect(dialog.locator('pre')).to_have_text(HTML.replace('Current app', 'First app'))
-    print('generated HTML is inspectable at both widths and follows version changes')
+    expect(panel).to_be_visible()
+    expect(panel.locator('pre')).to_have_text(HTML.replace('Current app', 'First app'))
+    print('generated HTML is inspectable in the artifact tab at both widths and follows version changes')
 
 
 cases = {'failure': failure_case, 'initial': initial_failure_case, 'quota': quota_case,

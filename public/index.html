@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f9f8fc">
   <title>Idea Studio — AI App Builder</title>
-  <link rel="stylesheet" href="./styles.css?v=00b4294693">
-  <script src="./app.js?v=04ec9319d0" type="module"></script>
+  <link rel="stylesheet" href="./styles.css?v=680cf0c6db">
+  <script src="./app.js?v=fafc3281a6" type="module"></script>
 </head>
 <body>
   <header class="header">
@@ -67,17 +67,23 @@
       </aside>
       <section class="preview" aria-labelledby="preview-title">
         <div class="preview-bar">
-          <h2 id="preview-title">应用预览</h2>
-          <div class="preview-actions">
+          <div class="view-tabs" role="tablist" aria-label="工作台视图">
+            <button id="preview-title" class="view-tab" type="button" role="tab" aria-selected="true" aria-controls="panel-preview">应用预览</button>
+            <button id="tab-artifact" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-artifact" aria-describedby="artifact-hint" disabled>生成产物</button>
+          </div>
+          <div id="preview-actions" class="preview-actions">
             <span id="preview-tag" class="preview-tag" hidden>可试用</span>
             <div class="width-toggle" role="group" aria-label="预览宽度">
               <button type="button" data-width="desktop" aria-pressed="true">桌面</button>
               <button type="button" data-width="phone" aria-pressed="false">手机</button>
             </div>
             <span id="artifact-hint" class="artifact-hint">生成成功后可查看源码</span>
-            <button id="open-artifact" class="secondary-button" type="button" aria-describedby="artifact-hint" disabled>生成产物</button>
+          </div>
+          <div id="artifact-actions" class="artifact-actions" hidden>
+            <button id="download-artifact" type="button" class="secondary-button">下载 HTML</button>
           </div>
         </div>
+        <div id="panel-preview" class="view-panel" role="tabpanel" aria-labelledby="preview-title">
         <div id="progress" class="progress" hidden>
           <ol id="steps" aria-label="智能体步骤"></ol>
           <span id="elapsed"></span>
@@ -113,6 +119,15 @@
         </div>
         <p id="storage-warning" class="status error" role="alert" hidden>浏览器存储空间不足，刷新后无法恢复本次更新。</p>
         <p id="cloud-status" class="status" role="status" hidden></p>
+        </div>
+        <div id="panel-artifact" class="view-panel artifact-panel" role="tabpanel" aria-labelledby="tab-artifact" hidden>
+          <nav id="artifact-tree" class="artifact-tree" aria-label="文件目录" hidden></nav>
+          <div class="artifact-file">
+            <p class="artifact-meta"><span id="artifact-kind">index.html</span><span aria-hidden="true"> · </span><span id="artifact-version"></span></p>
+            <p id="artifact-path" class="artifact-path" hidden></p>
+            <pre id="artifact-code" tabindex="0" aria-label="源码"></pre>
+          </div>
+        </div>
       </section>
     </section>
   </main>
@@ -127,25 +142,6 @@
         <button class="danger-button" value="delete">删除</button>
       </div>
     </form>
-  </dialog>
-  <dialog id="artifact-dialog" class="artifact-dialog" aria-labelledby="artifact-title">
-    <header class="artifact-header">
-      <div>
-        <h2 id="artifact-title">生成产物</h2>
-        <p><span id="artifact-kind">index.html</span> · <span id="artifact-version"></span></p>
-      </div>
-      <div class="issue-actions">
-        <button id="download-artifact" type="button" class="secondary-button">下载 HTML</button>
-        <form method="dialog"><button class="secondary-button">关闭</button></form>
-      </div>
-    </header>
-    <div class="artifact-body">
-      <nav id="artifact-tree" class="artifact-tree" aria-label="文件目录" hidden></nav>
-      <div class="artifact-file">
-        <p id="artifact-path" class="artifact-path" hidden></p>
-        <pre id="artifact-code" tabindex="0" aria-label="源码"></pre>
-      </div>
-    </div>
   </dialog>
 
   <template id="idea-form-template">
